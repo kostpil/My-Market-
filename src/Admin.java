@@ -1,8 +1,8 @@
 public class Admin {
 
-    private Product product;
+    public  void Admin() {
 
-
+    }
     public void EnterProduct(){
 
     }
