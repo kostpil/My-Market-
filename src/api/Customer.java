@@ -1,10 +1,10 @@
-
-//κλάση πελάτη, υποκλάση του User
+package api;
+//κλάση πελάτη, υποκλάση του api.User
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Customer extends User{
+public class Customer extends User {
    private ShoppingCart cart;
    private List<OrderHistory> orderhistory;
 

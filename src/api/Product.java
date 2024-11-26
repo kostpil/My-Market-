@@ -1,3 +1,4 @@
+package api;
 import java.util.Objects;
 
 public class Product
@@ -50,7 +51,7 @@ public class Product
     String getSubCategory(){
         return subCategory;
     }
-    double getPrice(){
+    public double getPrice(){
         return price;
     }
     private double getQuantity(){
