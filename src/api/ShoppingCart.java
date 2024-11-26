@@ -1,7 +1,8 @@
 package api;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import api.Product;
 
 public class ShoppingCart
 {
@@ -34,12 +35,28 @@ public class ShoppingCart
         }
     }
 
-    double calculateTotalPrice(){
+   public double calculateTotalCost(){
         double sum = 0.0;
-        for(double p: cart.values()){
-            sum += p.getPrice();
+        for(Map.Entry<Product, Double> entry : cart.entrySet()){
+            sum += entry.getKey().getPrice()*entry.getValue();
         }
         return sum;
     }
 
+   public List<String> Information()
+   {
+       List<String> details = new ArrayList<>();
+       for (Map.Entry<Product, Double> entry : cart.entrySet()) {
+           Product product = entry.getKey();
+           double quantity = entry.getValue();
+           double cost = product.getPrice() * quantity;
+
+           // Format the information for this product
+           String detail = "Προιόν: " + product.getTitle() +
+                   ", Ποσότητα: " + quantity +
+                   ", Κόστος: " + cost + " €";
+           details.add(detail);
+       }
+       return details;
+   }
 }
