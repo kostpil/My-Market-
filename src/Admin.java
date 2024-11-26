@@ -1,4 +1,8 @@
 public class Admin {
+
+    private Product product;
+
+
     public void EnterProduct(){
 
     }
