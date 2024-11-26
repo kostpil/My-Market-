@@ -1,5 +1,5 @@
 
-//κλάση για τον πελάτη του μαγαζιού
+//κλάση πελάτη, υποκλάση του User
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,16 +27,13 @@ public class Customer extends User{
    }
 
    public void SearchProduct(String title) {
-
    }
 
    public void AddProduct() {
 
    }
 
-   public void ChangeQuantity(int ammount) {
 
-   }
 
    public void DeleteProduct(String title)
    {

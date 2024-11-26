@@ -1,13 +1,16 @@
+import java.util.Objects;
+
 public class Product
 {
-    private String title, discription, category, subCategory;
-    private double price, quantity;
+    private String title, description, category, subCategory;
+    private double price;
+    private double quantity;
 
     //ΚΑΤΑΣΚΕΥΑΣΤΗΣ
 
-    public Product(String title, String discription, String category, String subCategory, double price, double quantity){
+    public Product(String title, String description, String category, String subCategory, double price, double quantity){
         this.title = title;
-        this.discription = discription;
+        this.description = description;
         this.category = category;
         this.subCategory = subCategory;
         this.price = price;
@@ -20,8 +23,8 @@ public class Product
     void setTitle(String title){
         this.title = title;
     }
-    void setDiscription(String discription){
-        this.discription = discription;
+    void setDescription(String description){
+        this.description = description;
     }
     void setCategory(String category){
         this.category = category;
@@ -32,14 +35,14 @@ public class Product
     void setPrice(double price){
         this.price = price;
     }
-    void setQuantity(double quantity){
+    private void setQuantity(double quantity){
         this.quantity = quantity;
     }
     String getTitle(){
         return title;
     }
-    String getDiscription(){
-        return discription;
+    String getDescription(){
+        return description;
     }
     String getCategory(){
         return category;
@@ -50,10 +53,17 @@ public class Product
     double getPrice(){
         return price;
     }
-    double getQuantity(){
+    private double getQuantity(){
         return quantity;
     }
+    public boolean isAvailable(double requestedQuantity) {
+        return requestedQuantity > 0 && requestedQuantity <= this.quantity;
+    }
 
+    public void reduceQuantity(double amount)
+    {
+        this.quantity -= amount;
+    }
 }
 
 
