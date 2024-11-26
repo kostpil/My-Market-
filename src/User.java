@@ -1,18 +1,18 @@
 public class User
 {
 
-    private String name,password,role;
+    private String username,password,role;
 
-    public User(String name,String password,String role)
+    public User(String username,String password,String role)
     {
-        this.name=name;
+        this.username=username;
         this.password=password;
         this.role=role;
     }
 
-    public void setName(String name)
+    public void setUserName(String username)
     {
-        this.name=name;
+        this.username=username;
     }
 
     public void setPassword(String password)
@@ -25,9 +25,9 @@ public class User
         this.role=role;
     }
 
-    public String getName()
+    public String getUserName()
     {
-        return name;
+        return username;
     }
 
     public String getPassword()
@@ -40,9 +40,9 @@ public class User
         return role;
     }
 
-    public boolean CheckGivenInformation(String rightname, String rightPassword)
+    public boolean CheckGivenInformation(String rightName, String rightPassword)
     {
-        return (name==rightname && rightPassword==password);
+        return (username==rightName && password==rightPassword);
 
     }
 
