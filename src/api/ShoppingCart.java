@@ -1,4 +1,7 @@
 package api;
+
+import java.time.LocalDateTime; // Χρησιμοποιούμε αυτή τη βιβλιοθήκη για να μπορεί ο πελάτης να δει την
+                                // ημερομηνία παραγγελίας απο το OrderHistory
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -7,6 +10,8 @@ import java.util.Map;
 public class ShoppingCart
 {
     private Map<Product, Double> cart;
+    private LocalDateTime orderDate;
+
 
     //Κατασκευαστής που δημιουργεί καινούργιο καλάθι
     public ShoppingCart()
@@ -35,6 +40,9 @@ public class ShoppingCart
         }
     }
 
+    public LocalDateTime getOrderDate() {
+        return orderDate;
+    }
    public double calculateTotalCost(){
         double sum = 0.0;
         for(Map.Entry<Product, Double> entry : cart.entrySet()){
