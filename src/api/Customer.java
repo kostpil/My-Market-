@@ -3,29 +3,28 @@ package api;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class Customer extends User {
    private ShoppingCart cart;
-   private List<OrderHistory> orderhistory;
+   private OrderHistory orderHistory;
+   private Map<String, List<Product>> productCatalog;
+
 
 
 
    public Customer(String username,String password,String role) {
       super(username,password,role);
       this.cart=new ShoppingCart();
-      this.orderhistory = new ArrayList<>();
+      this.orderHistory = new OrderHistory();
    }
 
-   public ShoppingCart getCart()
-   {
+   public ShoppingCart getCart() {
       return cart;
    }
-
-   public List<OrderHistory> getOrderhistory()
-   {
-      return orderhistory;
+   public void viewOrderHistory() {
+      orderHistory.viewOrders();
    }
-
    public void SearchProduct(String title) {
    }
 
