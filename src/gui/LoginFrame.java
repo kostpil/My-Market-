@@ -19,6 +19,7 @@ public class LoginFrame extends JFrame {
     public LoginFrame(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;
 
+
         // Ρύθμιση παραθύρου
         setTitle("Σύνδεση Χρήστη");
         setSize(400, 250);
