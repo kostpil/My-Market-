@@ -30,6 +30,9 @@ public class OrderHistory {
             }
         }
     }
+    public List<ShoppingCart> getOrders() {
+        return orders;
+    }
     public String toString() {
         if (orders.isEmpty()) {
             return "No orders in history.";

@@ -3,17 +3,17 @@ import java.util.Objects;
 
 public class Product
 {
-    private String title, description, category, subCategory;
+    private String title, description, category, subcategory;
     private double price;
     private double quantity;
 
     //ΚΑΤΑΣΚΕΥΑΣΤΗΣ
 
-    public Product(String title, String description, String category, String subCategory, double price, double quantity){
+    public Product(String title, String description, String category, String subcategory, double price, double quantity){
         this.title = title;
         this.description = description;
         this.category = category;
-        this.subCategory = subCategory;
+        this.subcategory = subcategory;
         this.price = price;
         this.quantity = quantity;
     }
@@ -30,8 +30,8 @@ public class Product
     void setCategory(String category){
         this.category = category;
     }
-    void setSubCategory(String subCategory){
-        this.subCategory = subCategory;
+    void setSubcategory(String subcategory){
+        this.subcategory = subcategory;
     }
     void setPrice(double price){
         this.price = price;
@@ -48,8 +48,8 @@ public class Product
     String getCategory(){
         return category;
     }
-    String getSubCategory(){
-        return subCategory;
+    String getSubcategory(){
+        return subcategory;
     }
     public double getPrice(){
         return price;
@@ -64,6 +64,17 @@ public class Product
     public void reduceQuantity(double amount)
     {
         this.quantity -= amount;
+    }
+
+    public String toString() {
+        return "Product{" +
+                "title='" + title + '\'' +
+                ", description='" + description + '\'' +
+                ", category='" + category + '\'' +
+                ", subcategory='" + subcategory + '\'' +
+                ", price=" + price +
+                ", quantity=" + quantity +
+                '}';
     }
 }
 

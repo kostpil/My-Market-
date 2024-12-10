@@ -1,5 +1,5 @@
 package api;//Κλάση διαχειριστή, υποκλάση του user
-
+//na eisagoume ta proionta apo to arxeio pou mas dinei o meditskos
 public class Admin extends User {
 
     private Product product;
@@ -24,4 +24,7 @@ public class Admin extends User {
     public void ViewStats(){
 
     }
+
+
 }
+

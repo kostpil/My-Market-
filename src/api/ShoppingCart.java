@@ -12,6 +12,9 @@ public class ShoppingCart
     private Map<Product, Double> cart;
     private LocalDateTime orderDate;
 
+    public Map<Product, Double> getCart() {
+        return cart;
+    }
 
     //Κατασκευαστής που δημιουργεί καινούργιο καλάθι
     public ShoppingCart()
