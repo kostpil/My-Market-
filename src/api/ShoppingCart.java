@@ -63,9 +63,7 @@ public class ShoppingCart
            double cost = product.getPrice() * quantity;
 
            // Format the information for this product
-           String detail = "Προιόν: " + product.getTitle() +
-                   ", Ποσότητα: " + quantity +
-                   ", Κόστος: " + cost + " €";
+           String detail = "Προιόν: " + product.getTitle() + ", Ποσότητα: " + quantity + ", Κόστος: " + cost + " €";
            details.add(detail);
        }
        return details;

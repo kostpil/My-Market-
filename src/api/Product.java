@@ -21,9 +21,7 @@ public class Product
 
     //SETTERS και GETTERS
 
-    void setTitle(String title){
-        this.title = title;
-    }
+    void setTitle(String title){this.title = title; }
     void setDescription(String description){
         this.description = description;
     }
@@ -54,7 +52,7 @@ public class Product
     public double getPrice(){
         return price;
     }
-    private double getQuantity(){
+    public double getQuantity(){
         return quantity;
     }
     public boolean isAvailable(double requestedQuantity) {
