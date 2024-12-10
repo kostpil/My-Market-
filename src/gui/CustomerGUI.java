@@ -73,4 +73,8 @@ public class CustomerGUI extends JFrame {
 
         setVisible(true);
     }
+
+    public CustomerGUI() {
+
+    }
 }

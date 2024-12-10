@@ -6,10 +6,12 @@ import gui.LoginFrame;
 import javax.swing.*;
 
 /**
- * MainFrame: Η κύρια φόρμα που εμφανίζει τη φόρμα σύνδεσης.
- */
+
+ MainFrame: Η κύρια φόρμα που εμφανίζει τη φόρμα σύνδεσης.*/
 public class MainFrame extends JFrame {
     private UserDetermine userDetermine;
+
+
 
     public MainFrame(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;

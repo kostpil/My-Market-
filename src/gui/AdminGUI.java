@@ -11,7 +11,7 @@ import java.awt.*;
 public class AdminGUI extends JFrame {
     private UserDetermine userDetermine;
 
-    public AdminGUI(UserDetermine userDetermine) {
+    public AdminGUI() {
         this.userDetermine = userDetermine;
 
         // Ρύθμιση παραθύρου
@@ -72,5 +72,8 @@ public class AdminGUI extends JFrame {
         });
 
         setVisible(true);
+    }
+
+    public AdminGUI(UserDetermine userDetermine) {
     }
 }
