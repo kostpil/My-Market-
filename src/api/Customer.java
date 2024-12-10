@@ -19,34 +19,45 @@ public class Customer extends User {
       this.orderHistory = new OrderHistory();
    }
 
+
+   public  List<Product> SearchProduct(String title) {
+      List<Product> matchingProducts = new ArrayList<>();
+      for (List<Product> products : productCatalog.values()) {
+         for (Product product : products) {
+            if (product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+               matchingProducts.add(product);
+            }
+         }
+      }
+      return matchingProducts;
+   }
+
+   public void addToCart(Product product, double quantity) {
+      cart.addProduct(product, quantity);
+   }
+
+
+
+   public void updateCart(Product product, double quantity) {
+      cart.updateProductQuantity(product, quantity); //!!!mporei na exei thema
+   }
+   public void removeFromCart(Product product) {
+      cart.deleteProduct(product);
+   }
+
+   public void checkout() {
+      cart.checkout();
+      orderHistory.addOrder(cart); // Save the cart to order history
+      this.cart = new ShoppingCart(); // Create a new cart after checkout
+   }
+
+
    public ShoppingCart getCart() {
       return cart;
    }
    public void viewOrderHistory() {
       orderHistory.viewOrders();
    }
-   public void SearchProduct(String title) {
-   }
-
-   public void AddProduct() {
-
-   }
-
-
-
-   public void DeleteProduct(String title)
-   {
-
-   }
-
-   public void EndOrder() {
-
-   }
-
-   public void WatchOrderHistory() {
-
-   }
-
 }
 
 

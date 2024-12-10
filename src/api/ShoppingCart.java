@@ -16,7 +16,17 @@ public class ShoppingCart
         return cart;
     }
 
-    //Κατασκευαστής που δημιουργεί καινούργιο καλάθι
+    public void addProduct(Product product, double quantity) { //to xreiazomaste gia tis ipoloipes klaseis
+        if (quantity <= 0) {
+            System.out.println("Invalid quantity.");
+            return;
+
+        }//enimeronei tin posotita tou prointos
+        cart.put(product, cart.getOrDefault(product, 0.0) + quantity);
+        System.out.println("Added " + quantity + " units of " + product.getTitle() + " to the cart.");
+        calculateTotalCost();
+
+    }
     public ShoppingCart()
     {
         cart = new HashMap<>();
@@ -35,9 +45,7 @@ public class ShoppingCart
                 // Αν χρειάζεται, καλεί τη μέθοδο reduceQuantity από το προϊόν για να ενημερώσει την ποσότητα στον κατάλογο
                 product.reduceQuantity(difference);
                 cart.put(product, quantity);
-            //} else {
-            //    throw new IllegalArgumentException("Insufficient product quantity available.");
-            //}
+
         } else {
             throw new IllegalArgumentException("Δεν βρέθηκε το προιόν");
         }
@@ -68,4 +76,9 @@ public class ShoppingCart
        }
        return details;
    }
+    public void checkout() {
+        if (cart.isEmpty()) {
+            System.out.println("The cart is empty, cannot checkout.");
+            return;
+        }}
 }
