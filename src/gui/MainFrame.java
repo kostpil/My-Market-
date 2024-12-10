@@ -11,6 +11,7 @@ import javax.swing.*;
 public class MainFrame extends JFrame {
     private UserDetermine userDetermine;
 
+
     public MainFrame(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;
 
