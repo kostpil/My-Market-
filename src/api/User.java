@@ -47,6 +47,9 @@ public class User
         return (username==rightName && password==rightPassword);
 
     }
+    public boolean validateCredentials(String password) {
+        return this.password.equals(password);
+    }
 
 
 
