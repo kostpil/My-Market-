@@ -21,17 +21,17 @@ public class Product
 
     //SETTERS και GETTERS
 
-    void setTitle(String title){this.title = title; }
-    void setDescription(String description){
+    public void setTitle(String title){this.title = title; }
+    public void setDescription(String description){
         this.description = description;
     }
-    void setCategory(String category){
+    public void setCategory(String category){
         this.category = category;
     }
-    void setSubcategory(String subcategory){
+    public void setSubcategory(String subcategory){
         this.subcategory = subcategory;
     }
-    void setPrice(double price){
+    public void setPrice(double price){
         this.price = price;
     }
     public void setQuantity(double quantity){

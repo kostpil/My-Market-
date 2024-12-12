@@ -54,12 +54,12 @@ public class ProductLoader {
                 writer.write("Περιγραφή: " + product.getDescription() + "\n");
                 writer.write("Κατηγορία: " + product.getCategory() + "\n");
                 writer.write("Υποκατηγορία: " + product.getSubcategory() + "\n");
-                writer.write("Τιμή: " + String.format("%.2f€", product.getPrice()).replace(".", ",") + "\n");
+                writer.write("Τιμή: " + String.format("%.2f€", product.getPrice()) + "\n");
 
                 if (product.getCategory().equalsIgnoreCase("Φρέσκα τρόφιμα")) {
-                    writer.write("Ποσότητα: " + String.format("%.2fkg", product.getQuantity()).replace(".", ",") + "\n");
+                    writer.write("Ποσότητα: " + String.format("%.2fkg", product.getQuantity()) + "\n");
                 } else {
-                    writer.write("Ποσότητα: " + String.format("%.0f τεμάχια", product.getQuantity()).replace(".", ",") + "\n");
+                    writer.write("Ποσότητα: " + String.format("%.0f τεμάχια", product.getQuantity()) + "\n");
                 }
 
                 writer.write("\n");

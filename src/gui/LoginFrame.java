@@ -1,38 +1,32 @@
 package gui;
 
-import api.Admin;
-import api.Customer;
-import api.User;
 import api.UserDetermine;
+import api.User;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-/**
- * LoginFrame: Φόρμα για τη σύνδεση χρηστών.
- */
 public class LoginFrame extends JFrame {
     private UserDetermine userDetermine;
 
     public LoginFrame(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;
 
-
         // Ρύθμιση παραθύρου
         setTitle("Σύνδεση Χρήστη");
-        setSize(400, 250);
+        setSize(300, 200);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(null); // Τοποθέτηση στο κέντρο της οθόνης
+        setLocationRelativeTo(null);
 
         // Δημιουργία πάνελ
         JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
+        add(panel, BorderLayout.CENTER);
 
         // Ετικέτες και πεδία εισαγωγής
         JLabel usernameLabel = new JLabel("Username:");
         JTextField usernameField = new JTextField();
-
         JLabel passwordLabel = new JLabel("Password:");
         JPasswordField passwordField = new JPasswordField();
 
@@ -48,9 +42,6 @@ public class LoginFrame extends JFrame {
         panel.add(loginButton);
         panel.add(cancelButton);
 
-        // Προσθήκη πάνελ στο παράθυρο
-        add(panel, BorderLayout.CENTER);
-
         // Ενεργοποίηση κουμπιών
         loginButton.addActionListener(new ActionListener() {
             @Override
@@ -59,24 +50,24 @@ public class LoginFrame extends JFrame {
                 String password = new String(passwordField.getPassword());
 
                 User user = userDetermine.login(username, password);
-
                 if (user != null) {
-                    // Ανάλογα με το ρόλο, ανοίγουμε το κατάλληλο GUI
-                    if (user instanceof Admin) {
-                        JOptionPane.showMessageDialog(LoginFrame.this, "Καλωσορίσατε, Admin " + user.getUserName());
-                        new AdminGUI(userDetermine).setVisible(true);
-                    } else if (user instanceof Customer) {
-                        JOptionPane.showMessageDialog(LoginFrame.this, "Καλωσορίσατε, Customer " + user.getUserName());
-                        new CustomerGUI(userDetermine).setVisible(true);
+                    JOptionPane.showMessageDialog(LoginFrame.this, "Καλώς ήρθατε, " + username);
+                    dispose();  // Κλείσιμο της φόρμας σύνδεσης
+
+                    // Ανάλογα με τον τύπο χρήστη, ανοίγουμε το AdminGUI ή το CustomerGUI
+                    if ("Admin".equals(user.getRole())) {
+                        new AdminGUI(userDetermine);  // Άνοιγμα Admin Panel
+                    } else if ("Customer".equals(user.getRole())) {
+                        new CustomerGUI(userDetermine);  // Άνοιγμα Customer Panel
                     }
-                    dispose(); // Κλείσιμο της φόρμας σύνδεσης
                 } else {
                     JOptionPane.showMessageDialog(LoginFrame.this, "Λάθος username ή password!", "Σφάλμα", JOptionPane.ERROR_MESSAGE);
                 }
             }
         });
 
-        cancelButton.addActionListener(e -> dispose());
+        cancelButton.addActionListener(e -> dispose());  // Κλείσιμο της φόρμας
 
         setVisible(true);
-    }}
+    }
+}
