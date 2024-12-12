@@ -2,21 +2,22 @@
 import api.Product;
 import api.ProductLoader;
 
-import java.util.ArrayList;
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
-        String filePath = "products.txt"; // Διαδρομή αρχείου
-        List<Product> products = new ArrayList<>();
+    public static void main(String[] args) throws IOException {
+        System.out.println("Searching for file at: " + new File("products.txt").getAbsolutePath());
 
+        String filePath = "products.txt"; // Διαδρομή αρχείου
+        List<Product> products = ProductLoader.loadProducts("C:/path/to/your/project/src/products.txt");
         try {
-            // Φόρτωση προϊόντων
-            products = ProductLoader.loadProducts(filePath);
-            System.out.println("Τα προϊόντα φορτώθηκαν επιτυχώς!");
-        } catch (Exception e) {
-            System.err.println("Σφάλμα κατά τη φόρτωση των προϊόντων: " + e.getMessage());
+            products = ProductLoader.loadProducts("products.txt");
+            System.out.println("Products loaded successfully.");
+        } catch (IOException e) {
+            System.out.println("Σφάλμα κατά τη φόρτωση των προϊόντων: " + e.getMessage());
         }
 
         // Εμφάνιση προϊόντων
@@ -83,4 +84,6 @@ public class Main {
 
         System.out.println("Το πρόγραμμα τερματίστηκε.");
     }
+
+
 }

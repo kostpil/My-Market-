@@ -138,10 +138,9 @@ public class AdminGUI extends JFrame {
 
     // Λειτουργία επεξεργασίας προϊόντος
     private void editProduct() {
-        List<Product> products = userDetermine.getProducts();
-
-        if (products == null || products.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Δεν υπάρχουν διαθέσιμα προϊόντα προς επεξεργασία.");
+        String productTitle = JOptionPane.showInputDialog(this, "Εισάγετε το όνομα του προϊόντος για επεξεργασία:");
+        if (productTitle == null || productTitle.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Η επεξεργασία ακυρώθηκε.");
             return;
         }
 
@@ -200,4 +199,5 @@ public class AdminGUI extends JFrame {
         } else {
             JOptionPane.showMessageDialog(this, "Το προϊόν δεν βρέθηκε.");
         }
-    }}
+    }
+}

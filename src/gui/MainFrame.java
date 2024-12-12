@@ -82,4 +82,5 @@ public class MainFrame extends JFrame {
         // Εκκίνηση GUI
         SwingUtilities.invokeLater(() -> new MainFrame(userDetermine));
     }
+
 }

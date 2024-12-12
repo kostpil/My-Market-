@@ -12,30 +12,29 @@ public class ProductLoader {
     public static List<Product> loadProducts(String filePath) throws IOException {
         List<Product> products = new ArrayList<>();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-            String line;
+        // Χρήση ClassLoader για εύρεση του αρχείου
+        InputStream inputStream = ProductLoader.class.getClassLoader().getResourceAsStream(filePath);
+        if (inputStream == null) {
+            throw new FileNotFoundException("File not found: " + filePath);
+        }
 
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+            String line;
             while ((line = reader.readLine()) != null) {
+                System.out.println("Reading line: " + line);  // Εκτυπώνει κάθε γραμμή
                 if (line.startsWith("Τίτλος:")) {
                     String title = line.replace("Τίτλος:", "").trim();
                     String description = reader.readLine().replace("Περιγραφή:", "").trim();
                     String category = reader.readLine().replace("Κατηγορία:", "").trim();
                     String subcategory = reader.readLine().replace("Υποκατηγορία:", "").trim();
-
-                    // Αντικατάσταση κόμματος με τελεία πριν τη μετατροπή σε double
-                    double price = Double.parseDouble(reader.readLine()
-                            .replace("Τιμή:", "")
-                            .replace("€", "")
-                            .replace(",", ".")
-                            .trim());
-
+                    double price = Double.parseDouble(reader.readLine().replace("Τιμή:", "").replace("€", "").trim().replace(",", "."));
                     String quantityLine = reader.readLine().replace("Ποσότητα:", "").trim();
 
                     double quantity;
                     if (quantityLine.contains("kg")) {
-                        quantity = Double.parseDouble(quantityLine.replace("kg", "").replace(",", ".").trim());
+                        quantity = Double.parseDouble(quantityLine.replace("kg", "").trim().replace(",", "."));
                     } else {
-                        quantity = Double.parseDouble(quantityLine.replace("τεμάχια", "").replace(",", ".").trim());
+                        quantity = Double.parseDouble(quantityLine.replace("τεμάχια", "").trim().replace(",", "."));
                     }
 
                     Product product = new Product(title, description, category, subcategory, price, quantity);
@@ -45,7 +44,6 @@ public class ProductLoader {
         }
         return products;
     }
-
     // Αποθηκεύει τα προϊόντα στο αρχείο
     public static void saveProducts(List<Product> products, String filePath) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
