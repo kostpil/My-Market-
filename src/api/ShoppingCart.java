@@ -1,3 +1,4 @@
+//ΕΤΟΙΜΑ ΤΑ ΣΧΟΛΙΑ ΓΙΑΖ
 package api;
 
 import java.time.LocalDateTime; // Χρησιμοποιούμε αυτή τη βιβλιοθήκη για να μπορεί ο πελάτης να δει την
@@ -9,25 +10,25 @@ import java.util.Map;
 
 public class ShoppingCart
 {
-    private Map<Product, Double> cart;
+    private final Map<Product, Double> cart;
     private LocalDateTime orderDate;
 
-    public Map<Product, Double> getCart() {
+    public Map<Product, Double> getCart() { //getter
         return cart;
     }
 
-    public void addProduct(Product product, double quantity) { //to xreiazomaste gia tis ipoloipes klaseis
+    public void addProduct(Product product, double quantity) { //Χρειαζεται για καποιες απο τις αλλες κλασεις
         if (quantity <= 0) {
             System.out.println("Invalid quantity.");
             return;
 
-        }//enimeronei tin posotita tou prointos
+        }//ενημερωνει την ποσοτητα του προιοντος
         cart.put(product, cart.getOrDefault(product, 0.0) + quantity);
         System.out.println("Added " + quantity + " units of " + product.getTitle() + " to the cart.");
         calculateTotalCost();
 
     }
-    public ShoppingCart()
+    public ShoppingCart() //κατασκευαστης
     {
         cart = new HashMap<>();
     }
@@ -35,10 +36,10 @@ public class ShoppingCart
     void deleteProduct(Product product){
         cart.remove(product);
     }
-//ΞΑΝΑΔΕΣ
+//Ενημερωνει την ποσοτητα του προιοντος που προστιθεται στο καλαθι
     public void updateProductQuantity(Product product, double quantity) {
         if (cart.containsKey(product)) {
-            // Ελέγχει την διαθεσιμότητα του προϊόντος στην καθορισμένη ποσότητα
+            // Ελέγχει τη διαθεσιμότητα του προϊόντος στην καθορισμένη ποσότητα
             //if (product.isAvailable(quantity)) {
                 double currentQuantity = cart.get(product);
                 double difference = quantity - currentQuantity;
@@ -53,8 +54,9 @@ public class ShoppingCart
 
     public LocalDateTime getOrderDate() {
         return orderDate;
-    }
-   public double calculateTotalCost(){
+    } //επιστρεφει την ημερομηνια που πραγματοποιειται η παραγγελια
+   public double calculateTotalCost() //υπολογιζει το συνολικο κοστος της παραγγελιας
+   {
         double sum = 0.0;
         for(Map.Entry<Product, Double> entry : cart.entrySet()){
             sum += entry.getKey().getPrice()*entry.getValue();
@@ -62,7 +64,7 @@ public class ShoppingCart
         return sum;
     }
 
-   public List<String> Information()
+   public List<String> Information() //μας δινει πληροφοριες για το προιον(ονομα,ποσοτητα,κοστος)
    {
        List<String> details = new ArrayList<>();
        for (Map.Entry<Product, Double> entry : cart.entrySet()) {
@@ -76,9 +78,9 @@ public class ShoppingCart
        }
        return details;
    }
-    public void checkout() {
+    public void checkout() { //ολοκληρωνει την παραγγελια
         if (cart.isEmpty()) {
             System.out.println("The cart is empty, cannot checkout.");
-            return;
+
         }}
 }

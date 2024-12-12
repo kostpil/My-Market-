@@ -1,11 +1,12 @@
+//ΕΤΟΙΜΟ ΑΠΟ ΣΧΟΛΙΑ ΛΟΓΙΚΑ
 package api;
-//κλάση πελάτη, υποκλάση του api.User
+
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class Customer extends User {
+public class Customer extends User { //Κληρονομει την κλαση User
    private ShoppingCart cart;
    private OrderHistory orderHistory;
    private Map<String, List<Product>> productCatalog;
@@ -13,14 +14,14 @@ public class Customer extends User {
 
 
 
-   public Customer(String username,String password,String role) {
+   public Customer(String username,String password,String role) { //κατασκευαστης για την κλαση customer
       super(username,password,role);
       this.cart=new ShoppingCart();
       this.orderHistory = new OrderHistory();
    }
 
 
-   public  List<Product> SearchProduct(String title) {
+   public  List<Product> SearchProduct(String title) { //αναζητηση προϊοντος
       List<Product> matchingProducts = new ArrayList<>();
       for (List<Product> products : productCatalog.values()) {
          for (Product product : products) {
@@ -32,30 +33,34 @@ public class Customer extends User {
       return matchingProducts;
    }
 
-   public void addToCart(Product product, double quantity) {
+   public void addToCart(Product product, double quantity) { //προσθέτει το προιον και την ποσοτητα που δινεται στο καλάθι
       cart.addProduct(product, quantity);
    }
 
 
 
-   public void updateCart(Product product, double quantity) {
+   public void updateCart(Product product, double quantity) { //ενημερώνει το καλαθι
       cart.updateProductQuantity(product, quantity); //!!!mporei na exei thema
    }
-   public void removeFromCart(Product product) {
+   public void removeFromCart(Product product) //αφαιρεί το προϊον που υπαρχει ως ορισμα απο το καλαθι
+   {
       cart.deleteProduct(product);
    }
 
-   public void checkout() {
+   public void checkout()
+   {
       cart.checkout();
-      orderHistory.addOrder(cart); // Save the cart to order history
-      this.cart = new ShoppingCart(); // Create a new cart after checkout
+      orderHistory.addOrder(cart); // Αποθηκεύει το καλάθι στο ιστορικό
+      this.cart = new ShoppingCart(); // Δημιουργεί καινούριο καλάθι μόλις γίνει το checkout
    }
 
-
-   public ShoppingCart getCart() {
+   public ShoppingCart getCart() //επιστρέφει το καλάθι της παραγγελίας
+   {
       return cart;
    }
-   public void viewOrderHistory() {
+
+   public void viewOrderHistory() //εμφανίζει το ιστορικό των παραγγελιών
+   {
       orderHistory.viewOrders();
    }
 }

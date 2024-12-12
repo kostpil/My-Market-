@@ -64,4 +64,8 @@ public class UserDetermine {
     public User getLoggedInUser() {
         return loggedInUser;
     }
+
+    public String searchProducts(String trim) {
+        return trim;
+    }
 }

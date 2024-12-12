@@ -1,5 +1,6 @@
 package gui;
 
+import api.UserDetermine;
 import gui.AdminGUI;
 import gui.CustomerGUI;
 
@@ -14,16 +15,17 @@ public class LoginForm extends JFrame {
     private JButton loginButton;
 
     public LoginForm() {
-        // Δημιουργία και ορισμός παραθύρου
+        // Ρύθμιση παραθύρου
         setTitle("Login");
         setSize(300, 200);
         setLocationRelativeTo(null);  // Κεντραρισμένο στην οθόνη
 
-        // Δημιουργία Panel
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);  // Αυτό θα τερματίσει την εφαρμογή όταν πατηθεί το κουμπί X
+
         JPanel panel = new JPanel();
         add(panel);
         panel.setLayout(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);  // Αυτό θα τερματίσει την εφαρμογή όταν πατηθεί το κουμπί X
+
         // Δημιουργία και προσθήκη στοιχείων UI
         JLabel userLabel = new JLabel("Username:");
         userLabel.setBounds(10, 20, 80, 25);
@@ -55,36 +57,37 @@ public class LoginForm extends JFrame {
                 // Έλεγχος για σύνδεση
                 if (validateLogin(username, password)) {
                     // Αν είναι Admin ή Customer, ανοίγει το κατάλληλο GUI
+                    UserDetermine userDetermine = null;
                     if (username.startsWith("admin")) {
-                        new AdminGUI();  // Ανοίγει το GUI για Admin
+                        // Δημιουργεί το παράθυρο Admin
+                        new AdminGUI(userDetermine); // Άνοιγμα AdminGUI
                     } else {
-                        new CustomerGUI();  // Ανοίγει το GUI για Customer
+                        // Δημιουργεί το παράθυρο Customer
+                        new CustomerGUI(userDetermine); // Άνοιγμα CustomerGUI
                     }
                     setVisible(false);  // Κλείνει το login παράθυρο
                 } else {
                     // Αν δεν είναι σωστά τα στοιχεία
                     JOptionPane.showMessageDialog(null, "Invalid username or password");
                 }
-
             }
         });
     }
 
-    // Μία απλή μέθοδος για έλεγχο του login (μπορείς να την αντικαταστήσεις με την κλάση UserDetermine)
+    // Μέθοδος για έλεγχο του login
     private boolean validateLogin(String username, String password) {
-        // Έλεγχος για Admin και Customer
+        // Μπορείς να επεκτείνεις αυτή τη μέθοδο για να ελέγξεις τα credentials από μια βάση δεδομένων ή ένα αρχείο
         if (username.equals("admin1") && password.equals("password1")) {
-            return true;
-        }if (username.equals("user1") && password.equals("password1")) {
-            return true;
+            return true;  // Admin login
+        } if (username.equals("user1") && password.equals("password1")) {
+            return true;  // Customer login
         }
         if (username.equals("admin2") && password.equals("password2")) {
-            return true;
-        }if (username.equals("user2") && password.equals("password2")) {
-            return true;
+            return true;  // Admin login
+        } if (username.equals("user2") && password.equals("password2")) {
+            return true;  // Customer login
         }
-        return false;
-
+        return false;  // Αν τα στοιχεία δεν είναι σωστά
     }
 
     public static void main(String[] args) {
@@ -92,7 +95,6 @@ public class LoginForm extends JFrame {
             @Override
             public void run() {
                 new LoginForm().setVisible(true);  // Εμφάνιση του login παράθυρου
-
             }
         });
     }
