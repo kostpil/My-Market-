@@ -1,7 +1,104 @@
 package api;
 
-import static org.junit.Assert.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class AdminTest {
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Arrays;
+import java.util.List;
+
+class AdminTest {
+
+    private Admin admin;
+    private Map<String, List<Product>> productMap;
+
+    @BeforeEach
+    void setUp() {
+        productMap = new HashMap<>();
+        admin = new Admin("admin", "password123", "Administrator", productMap);
+
+        // Προσθήκη προϊόντων για δοκιμές
+        Product product1 = new Product("Milk", "Fresh Milk", "Προϊόντα ψυγείου", "Γάλα", 1.5, 20);
+        Product product2 = new Product("Cheese", "Feta Cheese", "Προϊόντα ψυγείου", "Τυριά", 4.0, 15);
+
+        productMap.putIfAbsent("Προϊόντα ψυγείου", new ArrayList<>(Arrays.asList(product1, product2)));
+    }
+
+    @Test
+    void testEnterProduct() {
+        Product newProduct = new Product("Yogurt", "Greek Yogurt", "Προϊόντα ψυγείου", "Γιαούρτια", 2.0, 30);
+        admin.EnterProduct();
+
+        // Ελέγχουμε ότι το προϊόν προστέθηκε στην κατηγορία
+        assertTrue(productMap.containsKey("Προϊόντα ψυγείου"));
+        assertTrue(productMap.get("Προϊόντα ψυγείου").contains(newProduct));
+    }
+
+    @Test
+    void testEditProduct() {
+        Product updatedProduct = new Product("Milk", "Fresh Milk Updated", "Προϊόντα ψυγείου", "Γάλα", 1.8, 25);
+        admin.EditProduct("Προϊόντα ψυγείου", "Milk", updatedProduct);
+
+        List<Product> products = productMap.get("Προϊόντα ψυγείου");
+        assertNotNull(products);
+        assertTrue(products.contains(updatedProduct));
+    }
+
+    @Test
+    void testSearchProduct() {
+        List<Product> results = admin.searchProduct("Milk");
+
+        // Ελέγχουμε ότι επέστρεψε το σωστό προϊόν
+        assertEquals(1, results.size());
+        assertEquals("Milk", results.get(0).getTitle());
+    }
+
+    @Test
+    void testOutOfStockProducts() {
+        // Προσθήκη προϊόντος χωρίς απόθεμα
+        Product outOfStockProduct = new Product("Apple", "Red Apple", "Φρέσκα τρόφιμα", "Φρούτα", 0.5, 0);
+        productMap.putIfAbsent("Φρέσκα τρόφιμα", new ArrayList<>(Collections.singletonList(outOfStockProduct)));
+
+        List<Product> outOfStock = admin.OutOfStockProducts();
+
+        // Ελέγχουμε ότι επέστρεψε το προϊόν χωρίς απόθεμα
+        assertEquals(1, outOfStock.size());
+        assertEquals("Apple", outOfStock.get(0).getTitle());
+    }
+
+    @Test
+    void testMostOrderedProducts() {
+        // Δημιουργία προϊόντων
+        Product product1 = new Product("Γάλα", "Πλήρες Γάλα", "Προϊόντα ψυγείου", "Γάλα", 1.5, 50);
+        Product product2 = new Product("Τυρί", "Φέτα", "Προϊόντα ψυγείου", "Τυριά", 7.5, 30);
+
+        // Δημιουργία καλαθιών αγορών
+        ShoppingCart cart1 = new ShoppingCart();
+        cart1.addProduct(product1, 5);
+        cart1.addProduct(product2, 3);
+
+        ShoppingCart cart2 = new ShoppingCart();
+        cart2.addProduct(product1, 2);
+
+        // Δημιουργία ιστορικού παραγγελιών
+        OrderHistory orderHistory = new OrderHistory();
+        orderHistory.addOrder(cart1);
+        orderHistory.addOrder(cart2);
+
+        // Δημιουργία Admin με άδειο product map
+        Admin admin = new Admin("admin", "admin", "Admin", new HashMap<>());
+
+        // Υπολογισμός πιο δημοφιλών προϊόντων
+        Map<Product, Integer> mostOrdered = admin.MostOrderedProducts(OrderHistory.getOrders());
+
+        // Επαλήθευση αποτελεσμάτων
+        assertEquals(2, mostOrdered.size());
+        assertEquals(7, mostOrdered.get(product1)); // Το Γάλα παραγγέλθηκε 7 φορές
+        assertEquals(3, mostOrdered.get(product2)); // Το Τυρί παραγγέλθηκε 3 φορές
+    }
+
 
 }

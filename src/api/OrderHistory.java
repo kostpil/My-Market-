@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class OrderHistory {
-    private final List<ShoppingCart> orders;
+    private static List<ShoppingCart> orders;
     public OrderHistory() //Κατασκευστης για ιστορικο παραγγελιων
     {
         orders=new ArrayList<>();
@@ -13,7 +13,6 @@ public class OrderHistory {
 
     public void addOrder(ShoppingCart cart)//προσθηκη παραγγελιας στο ιστορικο
     {
-
         orders.add(cart);
     }
 
@@ -29,7 +28,7 @@ public class OrderHistory {
             }
         }
     }
-    public List<ShoppingCart> getOrders() {
+    public static List<ShoppingCart> getOrders() {
         return orders;
     }
     public String toString() {

@@ -8,8 +8,8 @@ import java.util.Map;
 
 public class Customer extends User { //Κληρονομει την κλαση User
    private ShoppingCart cart;
-   private OrderHistory orderHistory;
-   private Map<String, List<Product>> productCatalog;
+   public OrderHistory orderHistory;  // ξαναδες για το public
+   public Map<String, List<Product>> productCatalog; // ξαναδες για το public
 
 
 

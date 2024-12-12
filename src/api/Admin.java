@@ -67,12 +67,12 @@ public class Admin extends User {
 
         return outOfStock;
     }
-    public Map<Product, Integer> MostOrderedProducts(List<OrderHistory> orderHistories) {
+    public Map<Product, Integer> MostOrderedProducts(List<ShoppingCart> orderHistories) {
         Map<Product, Integer> productOrderCount = new HashMap<>();
 
         // Διασχίζουμε όλες τις παραγγελίες
-        for (OrderHistory orderHistory : orderHistories) {
-            for (ShoppingCart cart : orderHistory.getOrders()) {
+        for (ShoppingCart orderHistory : orderHistories) {
+            for (ShoppingCart cart : OrderHistory.getOrders()) {
                 for (Product product : cart.getCart().keySet()) {
                     // Αυξάνουμε τον αριθμό εμφανίσεων του προϊόντος
                     productOrderCount.put(product, productOrderCount.getOrDefault(product, 0) + 1);
