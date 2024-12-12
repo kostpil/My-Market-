@@ -1,3 +1,4 @@
+//ΕΤΟΙΜΟ ΑΠΟ ΣΧΟΛΙΑ
 package api;//Κλάση διαχειριστή, υποκλάση του user
 
 import java.util.ArrayList;
@@ -11,17 +12,20 @@ public class Admin extends User {
     private String username, password, role;
     private Map<String, List<Product>> productMap;
 
-
+    //κατασκευαστής διαχειριστή που καλεί την υπερκλάση του και δημιουργεί ενα map-κατάλογο για προιόντα
     public Admin(String username,String password,String role, Map<String, List<Product>> productMap) {
         super(username,password,role);
         this.productMap = productMap;
     }
+
+    //μέθοδος που εισάγει προιόν
     public void EnterProduct(){
         productMap.putIfAbsent(product.getCategory(), new ArrayList<>());
         productMap.get(product.getCategory()).add(product);
         System.out.println("Product " + product.getTitle() + " added successfully to category " + product.getCategory());
     }
 
+    //επεξεργάζεται προιόν
     public void EditProduct(String category, String productTitle, Product editedProduct){
         List<Product> products = productMap.get(category);
         if (products != null) {
@@ -36,6 +40,7 @@ public class Admin extends User {
         System.out.println("Product " + productTitle + " not found in category " + category);
     }
 
+    //αναζητεί προιόν
     public List<Product> searchProduct(String title) {
         List<Product> matchingProducts = new ArrayList<>();
 
@@ -52,6 +57,7 @@ public class Admin extends User {
         return matchingProducts;
     }
 
+    //επιστρέφει προιόντα που έχουν τελειώσει
     public List<Product> OutOfStockProducts() {
         List<Product> outOfStock = new ArrayList<>();
 
@@ -67,6 +73,8 @@ public class Admin extends User {
 
         return outOfStock;
     }
+
+    //επιστρέφει να πιο επιθημητά προιόντα
     public Map<Product, Integer> MostOrderedProducts(List<ShoppingCart> orderHistories) {
         Map<Product, Integer> productOrderCount = new HashMap<>();
 

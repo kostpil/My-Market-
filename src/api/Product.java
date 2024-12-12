@@ -1,3 +1,4 @@
+//ΕΤΟΙΜΟ ΑΠΟ ΣΧΟΛΙΑ
 package api;
 import java.util.Objects;
 
@@ -55,10 +56,13 @@ public class Product
     public double getQuantity(){
         return quantity;
     }
+
+    //επιστρέφει αν ένα προιόν έχει διαθέσιμη την επιθυμητή προσότητα
     public boolean isAvailable(double requestedQuantity) {
         return requestedQuantity > 0 && requestedQuantity <= this.quantity;
     }
 
+    //μειώνει την ποσότητα του προιόντος
     public void reduceQuantity(double amount)
     {
         this.quantity -= amount;
