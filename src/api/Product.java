@@ -34,19 +34,19 @@ public class Product
     void setPrice(double price){
         this.price = price;
     }
-    private void setQuantity(double quantity){
+    public void setQuantity(double quantity){
         this.quantity = quantity;
     }
-    String getTitle(){
+    public String getTitle(){
         return title;
     }
-    String getDescription(){
+    public String getDescription(){
         return description;
     }
-    String getCategory(){
+    public String getCategory(){
         return category;
     }
-    String getSubcategory(){
+    public String getSubcategory(){
         return subcategory;
     }
     public double getPrice(){
