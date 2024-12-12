@@ -1,9 +1,6 @@
 
 import api.Product;
 import api.ProductLoader;
-import api.UserDetermine;
-import gui.AdminGUI;
-import gui.MainFrame;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,25 +8,6 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        UserDetermine userDetermine = new UserDetermine(); // Φορτώνει τα προϊόντα κατά την αρχικοποίηση
-
-        // Φόρτωση χρηστών
-        userDetermine.loadUsersFromFile("users.txt");
-
-        // Άνοιγμα του MainFrame με τα φορτωμένα προϊόντα
-        new MainFrame(userDetermine);  // Το MainFrame μπορεί να πάρει το userDetermine για να χρησιμοποιήσει τα προϊόντα
-        try {
-            // Φόρτωση προϊόντων από το αρχείο
-            List<Product> products = ProductLoader.loadProducts("products (4).txt");
-            System.out.println("Τα προϊόντα φορτώθηκαν επιτυχώς!");
-
-            // Έναρξη GUI για Admin
-            new AdminGUI((UserDetermine) products);
-
-        } catch (Exception e) {
-            System.err.println("Σφάλμα κατά τη φόρτωση των προϊόντων: " + e.getMessage());
-            e.printStackTrace();
-        }
         String filePath = "products.txt"; // Διαδρομή αρχείου
         List<Product> products = new ArrayList<>();
 
@@ -105,5 +83,4 @@ public class Main {
 
         System.out.println("Το πρόγραμμα τερματίστηκε.");
     }
-
 }
