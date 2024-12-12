@@ -68,7 +68,7 @@ public class Main {
                 case 3:
                     // Αποθήκευση και έξοδος
                     try {
-                        ProductLoader.savePr1oducts(products, filePath);
+                        ProductLoader.saveProducts(products, filePath);
                         System.out.println("Οι αλλαγές αποθηκεύτηκαν!");
                     } catch (Exception e) {
                         System.err.println("Σφάλμα κατά την αποθήκευση: " + e.getMessage());
