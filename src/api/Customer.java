@@ -21,17 +21,47 @@ public class Customer extends User { //Κληρονομει την κλαση Us
    }
 
 
-   public  List<Product> SearchProduct(String title) { //αναζητηση προϊοντος
-      List<Product> matchingProducts = new ArrayList<>();
-      for (List<Product> products : productCatalog.values()) {
-         for (Product product : products) {
-            if (product.getTitle().toLowerCase().contains(title.toLowerCase())) {
-               matchingProducts.add(product);
+   public List<Product> searchProducts(String title, String category) {
+      List<Product> result = new ArrayList<>();
+
+      // Αναζήτηση με τίτλο και κατηγορία
+      if (title != null && !title.isEmpty() && category != null && !category.isEmpty()) {
+         for (String cat : productCatalog.keySet()) {
+            if (cat.equalsIgnoreCase(category)) {
+               for (Product product : productCatalog.get(cat)) {
+                  if (product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+                     result.add(product);
+                  }
+               }
             }
          }
       }
-      return matchingProducts;
+      // Αναζήτηση μόνο με τίτλο
+      else if (title != null && !title.isEmpty()) {
+         for (List<Product> products : productCatalog.values()) {
+            for (Product product : products) {
+               if (product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+                  result.add(product);
+               }
+            }
+         }
+      }
+      // Αναζήτηση μόνο με κατηγορία
+      else if (category != null && !category.isEmpty()) {
+         for (String cat : productCatalog.keySet()) {
+            if (cat.equalsIgnoreCase(category)) {
+               result.addAll(productCatalog.get(cat));
+            }
+         }
+      }
+
+      return result;
    }
+
+   public Map<String, List<Product>> getProductCatalog() {
+      return productCatalog;
+   }
+
 
    public void addToCart(Product product, double quantity) { //προσθέτει το προιον και την ποσοτητα που δινεται στο καλάθι
       cart.addProduct(product, quantity);

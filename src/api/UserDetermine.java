@@ -117,10 +117,41 @@ public class UserDetermine {
             System.out.println("Error saving users: " + e.getMessage());
         }
     }
-    public String searchProducts(String trim) {
-        // Επιστρέφει τα προϊόντα που ταιριάζουν με την αναζήτηση (θα πρέπει να υλοποιήσεις την αναζήτηση εδώ)
-        return trim;
+    public String searchProducts(String title, String category, String subcategory) {
+        List<Product> allProducts = getProducts();
+        StringBuilder result = new StringBuilder();
+
+        for (Product product : allProducts) {
+            boolean matches = true;
+
+            // Έλεγχος για τίτλο
+            if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+                matches = false;
+            }
+
+            // Έλεγχος για κατηγορία
+            if (category != null && !category.isEmpty() && !product.getCategory().toLowerCase().equals(category.toLowerCase())) {
+                matches = false;
+            }
+
+            // Έλεγχος για υποκατηγορία
+            if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().toLowerCase().equals(subcategory.toLowerCase())) {
+                matches = false;
+            }
+
+            // Αν το προϊόν ταιριάζει με τα κριτήρια
+            if (matches) {
+                result.append("Τίτλος: ").append(product.getTitle()).append("\n")
+                        .append("Κατηγορία: ").append(product.getCategory()).append("\n")
+                        .append("Υποκατηγορία: ").append(product.getSubcategory()).append("\n")
+                        .append("Τιμή: ").append(product.getPrice()).append("€\n\n");
+            }
+        }
+
+        return result.toString();  // Επιστρέφει τα αποτελέσματα της αναζήτησης
     }
+    // Μέθοδος για να επιστρέψει τη λίστα των προϊόντων
+
     public void editProduct(Product product, String title, String description, double price, double quantity) {
         product.setTitle(title);
         product.setDescription(description);

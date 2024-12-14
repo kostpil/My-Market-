@@ -41,21 +41,47 @@ public class Admin extends User {
     }
 
     //αναζητεί προιόν
-    public List<Product> searchProduct(String title) {
-        List<Product> matchingProducts = new ArrayList<>();
+    public List<Product> searchProducts(String title, String category) {
+        List<Product> result = new ArrayList<>();
 
-        // Διασχίζουμε όλες τις κατηγορίες
-        for (List<Product> products : productMap.values()) {
-            // Ελέγχουμε κάθε προϊόν στην κατηγορία
-            for (Product product : products) {
-                if (product.getTitle().toLowerCase().contains(title.toLowerCase())) {
-                    matchingProducts.add(product);
+        // Αναζήτηση με τίτλο και κατηγορία
+        if (title != null && !title.isEmpty() && category != null && !category.isEmpty()) {
+            for (String cat : productMap.keySet()) {
+                if (cat.equalsIgnoreCase(category)) {
+                    for (Product product : productMap.get(cat)) {
+                        if (product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+                            result.add(product);
+                        }
+                    }
+                }
+            }
+        }
+        // Αναζήτηση μόνο με τίτλο
+        else if (title != null && !title.isEmpty()) {
+            for (List<Product> products : productMap.values()) {
+                for (Product product : products) {
+                    if (product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+                        result.add(product);
+                    }
+                }
+            }
+        }
+        // Αναζήτηση μόνο με κατηγορία
+        else if (category != null && !category.isEmpty()) {
+            for (String cat : productMap.keySet()) {
+                if (cat.equalsIgnoreCase(category)) {
+                    result.addAll(productMap.get(cat));
                 }
             }
         }
 
-        return matchingProducts;
+        return result;
     }
+
+    public Map<String, List<Product>> getProductCatalog() {
+        return productMap;
+    }
+
 
     //επιστρέφει προιόντα που έχουν τελειώσει
     public List<Product> OutOfStockProducts() {

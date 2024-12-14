@@ -1,19 +1,16 @@
 package gui;
 
 import api.Product;
-import api.ProductLoader;
 import api.UserDetermine;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.IOException;
 import java.util.List;
 
 public class AdminGUI extends JFrame {
     private UserDetermine userDetermine;
-    private List<Product> products;
 
     public AdminGUI(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;
@@ -38,7 +35,9 @@ public class AdminGUI extends JFrame {
         JButton addProductButton = new JButton("Προσθήκη Προϊόντος");
         JButton editProductButton = new JButton("Επεξεργασία Προϊόντος");
         JButton viewStatsButton = new JButton("Προβολή Στατιστικών");
-        JButton searchProductButton = new JButton("Αναζήτηση Προϊόντος");
+
+        // Κουμπί για την αναζήτηση προϊόντων
+        JButton searchProductButton = new JButton("Αναζήτηση Προϊόντων");
 
         buttonPanel.add(addProductButton);
         buttonPanel.add(editProductButton);
@@ -57,18 +56,29 @@ public class AdminGUI extends JFrame {
             JOptionPane.showMessageDialog(this, "Λειτουργία προβολής στατιστικών δεν υλοποιήθηκε ακόμα.");
         });
 
-        // Λειτουργία αναζήτησης προϊόντων
+        // Λειτουργία αναζήτησης προϊόντων (με εμφάνιση των 3 τύπων αναζήτησης)
         searchProductButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String searchQuery = JOptionPane.showInputDialog("Εισάγετε το όνομα του προϊόντος για αναζήτηση:");
-                if (searchQuery != null && !searchQuery.trim().isEmpty()) {
-                    // Χρήση μεθόδου userDetermine για αναζήτηση προϊόντων
-                    String result = userDetermine.searchProducts(searchQuery.trim());
-                    JOptionPane.showMessageDialog(null, result.isEmpty() ?
-                            "Δεν βρέθηκαν προϊόντα με αυτό το όνομα." : result);
-                } else {
-                    JOptionPane.showMessageDialog(null, "Η αναζήτηση ακυρώθηκε.");
+                String[] options = {"Αναζήτηση με Τίτλο", "Αναζήτηση με Κατηγορία", "Αναζήτηση με Υποκατηγορία"};
+                int choice = JOptionPane.showOptionDialog(AdminGUI.this,
+                        "Επιλέξτε τον τύπο αναζήτησης",
+                        "Επιλογή τύπου αναζήτησης",
+                        JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                        null, options, options[0]);
+
+                if (choice == 0) { // Αν επέλεξε "Αναζήτηση με τίτλο"
+                    String searchQuery = JOptionPane.showInputDialog("Εισάγετε το όνομα του προϊόντος για αναζήτηση:");
+                    if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+                        String result = userDetermine.searchProducts(searchQuery.trim(), "", "");
+                        JOptionPane.showMessageDialog(null, result.isEmpty() ? "Δεν βρέθηκαν προϊόντα με αυτό το όνομα." : result);
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Η αναζήτηση ακυρώθηκε.");
+                    }
+                } else if (choice == 1) { // Αν επέλεξε "Αναζήτηση με κατηγορία"
+                    searchByCategory();
+                } else if (choice == 2) { // Αν επέλεξε "Αναζήτηση με υποκατηγορία"
+                    searchBySubcategory();
                 }
             }
         });
@@ -86,11 +96,34 @@ public class AdminGUI extends JFrame {
 
         setVisible(true);
     }
-    public void saveProductsToFile() {
-        try {
-            ProductLoader.saveProducts(products, "products.txt");  // Αποθήκευση προϊόντων στο αρχείο
-        } catch (IOException e) {
-            System.out.println("Σφάλμα κατά την αποθήκευση προϊόντων: " + e.getMessage());
+
+    // Λειτουργία αναζήτησης με κατηγορία
+    private void searchByCategory() {
+        JTextField categoryField = new JTextField();
+        JPanel categoryPanel = new JPanel(new GridLayout(2, 1));
+        categoryPanel.add(new JLabel("Εισάγετε Κατηγορία:"));
+        categoryPanel.add(categoryField);
+
+        int result = JOptionPane.showConfirmDialog(this, categoryPanel, "Αναζήτηση με Κατηγορία", JOptionPane.OK_CANCEL_OPTION);
+        if (result == JOptionPane.OK_OPTION) {
+            String category = categoryField.getText().trim();
+            String resultText = userDetermine.searchProducts("", category, "");
+            JOptionPane.showMessageDialog(null, resultText.isEmpty() ? "Δεν βρέθηκαν προϊόντα σε αυτή την κατηγορία." : resultText);
+        }
+    }
+
+    // Λειτουργία αναζήτησης με υποκατηγορία
+    private void searchBySubcategory() {
+        JTextField subcategoryField = new JTextField();
+        JPanel subcategoryPanel = new JPanel(new GridLayout(2, 1));
+        subcategoryPanel.add(new JLabel("Εισάγετε Υποκατηγορία:"));
+        subcategoryPanel.add(subcategoryField);
+
+        int result = JOptionPane.showConfirmDialog(this, subcategoryPanel, "Αναζήτηση με Υποκατηγορία", JOptionPane.OK_CANCEL_OPTION);
+        if (result == JOptionPane.OK_OPTION) {
+            String subcategory = subcategoryField.getText().trim();
+            String resultText = userDetermine.searchProducts("", "", subcategory);
+            JOptionPane.showMessageDialog(null, resultText.isEmpty() ? "Δεν βρέθηκαν προϊόντα σε αυτή την υποκατηγορία." : resultText);
         }
     }
 
@@ -144,12 +177,9 @@ public class AdminGUI extends JFrame {
             return;
         }
 
-        String productName = JOptionPane.showInputDialog(this, "Εισάγετε το όνομα του προϊόντος για επεξεργασία:");
-        if (productName == null || productName.trim().isEmpty()) return;
-
         Product foundProduct = null;
-        for (Product product : products) {
-            if (product.getTitle().equalsIgnoreCase(productName.trim())) {
+        for (Product product : userDetermine.getProducts()) { // Χρησιμοποιούμε την getProducts() για την αναζήτηση
+            if (product.getTitle().equalsIgnoreCase(productTitle.trim())) {
                 foundProduct = product;
                 break;
             }
