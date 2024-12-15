@@ -33,7 +33,7 @@ public class ShoppingCart
         cart = new HashMap<>();
     }
 
-    void deleteProduct(Product product){
+    public void deleteProduct(Product product){
         cart.remove(product);
     }
 //Ενημερωνει την ποσοτητα του προιοντος που προστιθεται στο καλαθι

@@ -11,6 +11,7 @@ public class UserDetermine {
     private User loggedInUser;        // Ο χρήστης που είναι συνδεδεμένος
     private List<Product> products;   // Λίστα προϊόντων
     private final List<String> reservedUsernames = List.of("admin1", "admin2", "user1", "user2"); // Προκαθορισμένα usernames
+    private Customer customer;  // Αναφορά στον πελάτη
 
     // Κατασκευαστής
     public UserDetermine() {
@@ -22,28 +23,31 @@ public class UserDetermine {
         loadUsersFromFile("users.txt");
         loadProductsFromFile();
     }
-    public List<Product> searchMatchingProducts(String title, String category, String subcategory) {
-        List<Product> matchingProducts = new ArrayList<>();
+    public List<Product> searchMatchingProducts(String searchType, String query) {
+        List<Product> result = new ArrayList<>();
 
-        for (Product product : products) {
-            boolean matches = true;
-
-            if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {
-                matches = false;
+        // Αναζήτηση με τίτλο, κατηγορία ή υποκατηγορία
+        if ("title".equalsIgnoreCase(searchType)) {
+            for (Product product : getProducts()) {
+                if (product.getTitle().toLowerCase().contains(query.toLowerCase())) {
+                    result.add(product);
+                }
             }
-            if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {
-                matches = false;
+        } else if ("category".equalsIgnoreCase(searchType)) {
+            for (Product product : getProducts()) {
+                if (product.getCategory().toLowerCase().contains(query.toLowerCase())) {
+                    result.add(product);
+                }
             }
-            if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {
-                matches = false;
-            }
-
-            if (matches) {
-                matchingProducts.add(product);
+        } else if ("subcategory".equalsIgnoreCase(searchType)) {
+            for (Product product : getProducts()) {
+                if (product.getSubcategory().toLowerCase().contains(query.toLowerCase())) {
+                    result.add(product);
+                }
             }
         }
 
-        return matchingProducts;
+        return result;
     }
 
     // Μέθοδος για την αποθήκευση χρηστών στο αρχείο
@@ -216,7 +220,9 @@ public class UserDetermine {
         products.add(product);
         saveProductsToFile();
     }
-
+    public List<ShoppingCart> getOrderHistory() {
+        return customer.orderHistory.getOrders();  // Επιστροφή των παραγγελιών από το ιστορικό του πελάτη
+    }
     // Ενημέρωση προϊόντος
     public void editProduct(Product product, String title, String description, double price, double quantity) {
         // Ανανεώνουμε τα πεδία του προϊόντος
