@@ -19,10 +19,10 @@ public class Admin extends User {
     }
 
     //μέθοδος που εισάγει προιόν
-    public void EnterProduct(){
-        productMap.putIfAbsent(product.getCategory(), new ArrayList<>());
-        productMap.get(product.getCategory()).add(product);
-        System.out.println("Product " + product.getTitle() + " added successfully to category " + product.getCategory());
+    public void EnterProduct(Product newProduct){
+        productMap.putIfAbsent(newProduct.getCategory(), new ArrayList<>());
+        productMap.get(newProduct.getCategory()).add(newProduct);
+        System.out.println("Product " + newProduct.getTitle() + " added successfully to category " + newProduct.getCategory());
     }
 
     //επεξεργάζεται προιόν
@@ -100,20 +100,22 @@ public class Admin extends User {
         return outOfStock;
     }
 
-    //επιστρέφει να πιο επιθημητά προιόντα
+    //επιστρέφει τα πιο επιθημητά προιόντα
     public Map<Product, Integer> MostOrderedProducts(List<ShoppingCart> orderHistories) {
         Map<Product, Integer> productOrderCount = new HashMap<>();
 
-        // Διασχίζουμε όλες τις παραγγελίες
-        for (ShoppingCart orderHistory : orderHistories) {
-            for (ShoppingCart cart : OrderHistory.getOrders()) {
-                for (Product product : cart.getCart().keySet()) {
-                    // Αυξάνουμε τον αριθμό εμφανίσεων του προϊόντος
-                    productOrderCount.put(product, productOrderCount.getOrDefault(product, 0) + 1);
-                }
+        // Διασχίζουμε όλες τις παραγγελίες που δίνονται ως είσοδος
+        for (ShoppingCart cart : orderHistories) {
+            // Για κάθε προϊόν στο καλάθι
+            for (Map.Entry<Product, Double> entry : cart.getCart().entrySet()) {
+                Product product = entry.getKey();
+                Double quantity = entry.getValue();
+                // Προσθέτουμε την ποσότητα στον χάρτη
+                productOrderCount.put(product, (int) (productOrderCount.getOrDefault(product, 0) + quantity));
             }
         }
 
         return productOrderCount;
     }
+
 }

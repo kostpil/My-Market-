@@ -18,7 +18,7 @@ class AdminTest {
     @BeforeEach
     void setUp() {
         productMap = new HashMap<>();
-        admin = new Admin("admin", "password123", "Administrator", productMap);
+        admin = new Admin("admin123", "password123", "Admin", productMap);
 
         // Προσθήκη προϊόντων για δοκιμές
         Product product1 = new Product("Milk", "Fresh Milk", "Προϊόντα ψυγείου", "Γάλα", 1.5, 20);
@@ -30,7 +30,7 @@ class AdminTest {
     @Test
     void testEnterProduct() {
         Product newProduct = new Product("Yogurt", "Greek Yogurt", "Προϊόντα ψυγείου", "Γιαούρτια", 2.0, 30);
-        admin.EnterProduct();
+        admin.EnterProduct(newProduct);
 
         // Ελέγχουμε ότι το προϊόν προστέθηκε στην κατηγορία
         assertTrue(productMap.containsKey("Προϊόντα ψυγείου"));
@@ -48,12 +48,13 @@ class AdminTest {
     }
 
     @Test
-    void testSearchProduct() {
-        List<Product> results = admin.searchProduct("Milk");
+    void testSearchProducts() {
+        List<Product> results = admin.searchProducts("Milk", "Προιόντα ψυγείου");
 
         // Ελέγχουμε ότι επέστρεψε το σωστό προϊόν
         assertEquals(1, results.size());
         assertEquals("Milk", results.get(0).getTitle());
+        assertEquals("Προιόοντα ψυγείου", results.get(0).getCategory());
     }
 
     @Test
