@@ -3,6 +3,7 @@ package api;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class OrderHistory {
     private static List<ShoppingCart> orders;
@@ -11,20 +12,24 @@ public class OrderHistory {
         orders=new ArrayList<>();
     }
 
-    public void addOrder(ShoppingCart cart)//προσθηκη παραγγελιας στο ιστορικο
-    {
-        orders.add(cart);
+    public void addOrder(ShoppingCart cart) {
+        orders.add(cart); // Προσθήκη του καλαθιού στο ιστορικό παραγγελιών
+        System.out.println("Η παραγγελία προστέθηκε στο ιστορικό.");
     }
 
-    public void viewOrders() { //εμφανιζει τις παραγγελιες που υπαρχουν στο ιστορικο
+    public void viewOrders() {
         if (orders.isEmpty()) {
-            System.out.println("No orders found.");
+            System.out.println("Δεν υπάρχουν παραγγελίες στο ιστορικό.");
         } else {
             for (int i = 0; i < orders.size(); i++) {
                 ShoppingCart cart = orders.get(i);
-                System.out.println("Order #" + (i + 1) + ":");
-                System.out.println(cart.toString());
-
+                System.out.println("Παραγγελία #" + (i + 1) + ":");
+                System.out.println("Ημερομηνία: " + cart.getOrderDate());
+                for (Map.Entry<Product, Double> entry : cart.getCart().entrySet()) {
+                    Product product = entry.getKey();
+                    double quantity = entry.getValue();
+                    System.out.println("Προϊόν: " + product.getTitle() + ", Ποσότητα: " + quantity + ", Κόστος: " + (product.getPrice() * quantity) + "€");
+                }
             }
         }
     }

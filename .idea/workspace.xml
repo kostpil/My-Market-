@@ -7,17 +7,10 @@
     <list default="true" id="4962100c-d0a3-448f-8930-2e998309a824" name="Changes" comment="etoimo aggele">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/out/production/MyMarket/Main.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/Main.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/out/production/MyMarket/api/ShoppingCart.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/api/ShoppingCart.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/out/production/MyMarket/api/UserDetermine.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/api/UserDetermine.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/out/production/MyMarket/gui/AdminGUI.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/gui/AdminGUI.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/out/production/MyMarket/gui/CustomerGUI.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/gui/CustomerGUI.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/out/production/MyMarket/gui/MainFrame.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/gui/MainFrame.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/out/production/MyMarket/products.txt" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/products.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/out/test/MyMarket/api/AdminTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/test/MyMarket/api/AdminTest.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/out/test/MyMarket/api/ShoppingCartTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/test/MyMarket/api/ShoppingCartTest.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/ShoppingCart.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/ShoppingCart.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/api/AdminTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/test/api/AdminTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/api/ShoppingCartTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/test/api/ShoppingCartTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -275,7 +268,14 @@
       <option name="project" value="LOCAL" />
       <updated>1734283210356</updated>
     </task>
-    <option name="localTasksCounter" value="17" />
+    <task id="LOCAL-00017" summary="etoimo aggele">
+      <created>1734288096895</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1734288096895</updated>
+    </task>
+    <option name="localTasksCounter" value="18" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
