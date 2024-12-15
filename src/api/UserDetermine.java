@@ -22,6 +22,29 @@ public class UserDetermine {
         loadUsersFromFile("users.txt");
         loadProductsFromFile();
     }
+    public List<Product> searchMatchingProducts(String title, String category, String subcategory) {
+        List<Product> matchingProducts = new ArrayList<>();
+
+        for (Product product : products) {
+            boolean matches = true;
+
+            if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+                matches = false;
+            }
+            if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {
+                matches = false;
+            }
+            if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {
+                matches = false;
+            }
+
+            if (matches) {
+                matchingProducts.add(product);
+            }
+        }
+
+        return matchingProducts;
+    }
 
     // Μέθοδος για την αποθήκευση χρηστών στο αρχείο
     public void saveUsersToFile(String filePath) {
@@ -86,8 +109,8 @@ public class UserDetermine {
 
         // Δημιουργία νέου χρήστη
         User newUser = new User(username, password, "Customer");
-        newUser.setFirstName(firstName);  // Χρήση της μεθόδου setFirstName
-        newUser.setLastName(lastName);    // Χρήση της μεθόδου setLastName
+        newUser.setFirstName(firstName);
+        newUser.setLastName(lastName);
 
         users.put(username, newUser);
         saveUsersToFile("users.txt");  // Αποθήκευση των χρηστών στο αρχείο
@@ -111,33 +134,30 @@ public class UserDetermine {
 
     // Αποθήκευση προϊόντων
     public void saveProductsToFile() {
-        try {
-            ProductLoader.saveProducts(products, "products.txt");
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/products.txt"))) {  // Ανοίγουμε το αρχείο για εγγραφή
+            for (Product product : products) {
+                // Αποθηκεύουμε τα προϊόντα με την νέα μορφή
+                writer.write("Τίτλος: " + product.getTitle() + "\n");
+                writer.write("Περιγραφή: " + product.getDescription() + "\n");
+                writer.write("Κατηγορία: " + product.getCategory() + "\n");
+                writer.write("Υποκατηγορία: " + product.getSubcategory() + "\n");
+                writer.write("Τιμή: " + product.getPrice() + "€\n");
+                writer.write("Ποσότητα: " + (int) product.getQuantity() + "kg\n\n");  // Ποσότητα ως int
+            }
+            System.out.println("Products saved successfully.");
         } catch (IOException e) {
-            System.out.println("Σφάλμα κατά την αποθήκευση προϊόντων: " + e.getMessage());
+            System.out.println("Error saving products: " + e.getMessage());
         }
     }
 
     // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία
+    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία
     public String searchProducts(String title, String category, String subcategory) {
         StringBuilder result = new StringBuilder();
 
-        for (Product product : products) {
-            boolean matches = true;
-
-            if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {
-                matches = false;
-            }
-
-            if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {
-                matches = false;
-            }
-
-            if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {
-                matches = false;
-            }
-
-            if (matches) {
+        // Αν δεν έχει οριστεί τίτλος ή κατηγορία, επιστρέφουμε όλα τα προϊόντα
+        if ((title == null || title.isEmpty()) && (category == null || category.isEmpty()) && (subcategory == null || subcategory.isEmpty())) {
+            for (Product product : products) {
                 result.append("Title: ").append(product.getTitle())
                         .append("\nCategory: ").append(product.getCategory())
                         .append("\nSubcategory: ").append(product.getSubcategory())
@@ -145,20 +165,46 @@ public class UserDetermine {
                         .append("€\nQuantity: ").append((int) product.getQuantity()) // Εμφάνιση ποσότητας ως int
                         .append("\n\n");
             }
+        } else {
+            // Αν υπάρχει τίτλος ή κατηγορία ή υποκατηγορία, κάνουμε την αναζήτηση
+            for (Product product : products) {
+                boolean matches = true;
+
+                if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+                    matches = false;
+                }
+
+                if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {
+                    matches = false;
+                }
+
+                if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {
+                    matches = false;
+                }
+
+                if (matches) {
+                    result.append("Title: ").append(product.getTitle())
+                            .append("\nCategory: ").append(product.getCategory())
+                            .append("\nSubcategory: ").append(product.getSubcategory())
+                            .append("\nPrice: ").append(product.getPrice())
+                            .append("€\nQuantity: ").append((int) product.getQuantity()) // Εμφάνιση ποσότητας ως int
+                            .append("\n\n");
+                }
+            }
         }
 
+        // Αν δεν βρέθηκαν προϊόντα, επιστρέφουμε το κατάλληλο μήνυμα
         if (result.length() == 0) {
             result.append("Δεν βρέθηκαν προϊόντα με τα δοσμένα κριτήρια.");
         }
 
         return result.toString();
     }
-
-    // Μέθοδος για την επιστροφή όλων των προϊόντων που περιλαμβάνουν το μέρος του τίτλου
-    public List<Product> getProductsByTitlePart(String titlePart) {
+    // Επιστροφή λίστας προϊόντων με βάση μερικό τίτλο
+    public List<Product> findProductsByPartialTitle(String partialTitle) {
         List<Product> matchingProducts = new ArrayList<>();
         for (Product product : products) {
-            if (product.getTitle().toLowerCase().contains(titlePart.toLowerCase())) {
+            if (product.getTitle().toLowerCase().contains(partialTitle.toLowerCase())) {
                 matchingProducts.add(product);
             }
         }
@@ -173,15 +219,28 @@ public class UserDetermine {
 
     // Ενημέρωση προϊόντος
     public void editProduct(Product product, String title, String description, double price, double quantity) {
+        // Ανανεώνουμε τα πεδία του προϊόντος
         product.setTitle(title);
         product.setDescription(description);
         product.setPrice(price);
         product.setQuantity(quantity);
+
+        // Επανεγγραφή των προϊόντων στο αρχείο μετά την επεξεργασία
         saveProductsToFile();
     }
 
     // Επιστροφή λίστας προϊόντων
     public List<Product> getProducts() {
         return products;
+    }
+
+    // Βοηθητική μέθοδος για τη μορφοποίηση ενός προϊόντος σε String
+    private String formatProduct(Product product) {
+        return "Title: " + product.getTitle() +
+                "\nCategory: " + product.getCategory() +
+                "\nSubcategory: " + product.getSubcategory() +
+                "\nPrice: " + product.getPrice() +
+                "€\nQuantity: " + (int) product.getQuantity() +
+                "\n\n";
     }
 }

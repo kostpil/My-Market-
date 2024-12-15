@@ -7,6 +7,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 
 public class AdminGUI extends JFrame {
@@ -52,9 +53,8 @@ public class AdminGUI extends JFrame {
         // Ενεργοποίηση κουμπιών
         addProductButton.addActionListener(e -> addProduct());
         editProductButton.addActionListener(e -> editProduct());
-        viewStatsButton.addActionListener(e -> {
-            JOptionPane.showMessageDialog(this, "Λειτουργία προβολής στατιστικών δεν υλοποιήθηκε ακόμα.");
-        });
+        viewStatsButton.addActionListener(e -> showStatistics());
+        searchProductButton.addActionListener(e -> searchProducts());
 
         searchProductButton.addActionListener(new ActionListener() {
             @Override
@@ -107,7 +107,6 @@ public class AdminGUI extends JFrame {
 
         JOptionPane.showMessageDialog(null, scrollPane, "Αποτελέσματα Αναζήτησης", JOptionPane.INFORMATION_MESSAGE);
     }
-
     // Λειτουργία αναζήτησης με κατηγορία
     private void searchByCategory() {
         JTextField categoryField = new JTextField();
@@ -125,7 +124,6 @@ public class AdminGUI extends JFrame {
             }
         }
     }
-
     // Λειτουργία αναζήτησης με υποκατηγορία
     private void searchBySubcategory() {
         JTextField subcategoryField = new JTextField();
@@ -143,7 +141,6 @@ public class AdminGUI extends JFrame {
             }
         }
     }
-
     // Λειτουργία προσθήκης προϊόντος
     private void addProduct() {
         JTextField titleField = new JTextField();
@@ -174,11 +171,11 @@ public class AdminGUI extends JFrame {
                 String description = descriptionField.getText();
                 String category = categoryField.getText();
                 String subcategory = subcategoryField.getText();
-                double price = Double.parseDouble(priceField.getText().replace(",", "."));  // Χρησιμοποιούμε "," για δεκαδικά
+                double price = Double.parseDouble(priceField.getText().replace(",", "."));
                 double quantity = Double.parseDouble(quantityField.getText().replace(",", "."));
 
                 Product newProduct = new Product(title, description, category, subcategory, price, quantity);
-                userDetermine.addProduct(newProduct); // Προσθήκη του προϊόντος
+                userDetermine.addProduct(newProduct);
                 JOptionPane.showMessageDialog(this, "Το προϊόν προστέθηκε επιτυχώς!");
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Σφάλμα κατά την προσθήκη του προϊόντος.");
@@ -188,41 +185,49 @@ public class AdminGUI extends JFrame {
 
     // Λειτουργία επεξεργασίας προϊόντος
     private void editProduct() {
-        String productTitle = JOptionPane.showInputDialog(this, "Εισάγετε το όνομα του προϊόντος για επεξεργασία:");
+        String productTitle = JOptionPane.showInputDialog(this, "Εισάγετε μέρος του τίτλου του προϊόντος για επεξεργασία:");
         if (productTitle == null || productTitle.trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Η επεξεργασία ακυρώθηκε.");
             return;
         }
 
-        // Εμφάνιση όλων των προϊόντων που περιέχουν την λέξη του τίτλου
-        List<Product> foundProducts = userDetermine.getProductsByTitlePart(productTitle.trim());
+        // Δημιουργούμε μια λίστα με όλα τα προϊόντα που περιέχουν τον τίτλο
+        List<Product> matchingProducts = new ArrayList<>();
+        for (Product product : userDetermine.getProducts()) {
+            if (product.getTitle().toLowerCase().contains(productTitle.trim().toLowerCase())) {
+                matchingProducts.add(product);
+            }
+        }
 
-        if (foundProducts.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Δεν βρέθηκαν προϊόντα με αυτή τη λέξη στον τίτλο.");
+        if (matchingProducts.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Δεν βρέθηκαν προϊόντα με αυτό τον τίτλο.");
             return;
         }
 
-        JPanel productsPanel = new JPanel();
-        productsPanel.setLayout(new BoxLayout(productsPanel, BoxLayout.Y_AXIS));
+        // Αν βρέθηκαν προϊόντα, δημιουργούμε μια λίστα επιλογών για τον χρήστη
+        JPanel productPanel = new JPanel();
+        productPanel.setLayout(new BoxLayout(productPanel, BoxLayout.Y_AXIS));
 
-        for (Product product : foundProducts) {
-            JButton editButton = new JButton("Επεξεργασία " + product.getTitle());
-
+        for (Product product : matchingProducts) {
+            JButton editButton = new JButton("Επεξεργασία: " + product.getTitle());
             editButton.addActionListener(e -> {
-                // Δημιουργία και εμφάνιση των πεδίων για την επεξεργασία του προϊόντος
                 editProductDetails(product);
             });
-
-            productsPanel.add(editButton);
+            productPanel.add(editButton);
         }
 
-        // Δημιουργία scroll pane για την εμφάνιση των κουμπιών επεξεργασίας
-        JScrollPane scrollPane = new JScrollPane(productsPanel);
-        scrollPane.setPreferredSize(new Dimension(400, 200));
-        JOptionPane.showMessageDialog(this, scrollPane, "Επεξεργασία Προϊόντων", JOptionPane.INFORMATION_MESSAGE);
+        JScrollPane scrollPane = new JScrollPane(productPanel);
+        scrollPane.setPreferredSize(new Dimension(500, 300));
+        JOptionPane.showMessageDialog(this, scrollPane, "Επιλέξτε το προϊόν για επεξεργασία", JOptionPane.INFORMATION_MESSAGE);
     }
-
-    // Λειτουργία για την επεξεργασία του προϊόντος
+    private void searchProducts() {
+        String searchQuery = JOptionPane.showInputDialog(this, "Εισάγετε το όνομα του προϊόντος για αναζήτηση:");
+        if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+            displaySearchResults(userDetermine.searchProducts(searchQuery.trim(), "", ""));
+        } else {
+            displaySearchResults(userDetermine.searchProducts("", "", ""));
+        }
+    }
     private void editProductDetails(Product product) {
         JTextField titleField = new JTextField(product.getTitle());
         JTextField descriptionField = new JTextField(product.getDescription());
@@ -248,6 +253,10 @@ public class AdminGUI extends JFrame {
         int result = JOptionPane.showConfirmDialog(this, editProductPanel, "Επεξεργασία Προϊόντος", JOptionPane.OK_CANCEL_OPTION);
         if (result == JOptionPane.OK_OPTION) {
             try {
+                // Διαγραφή του παλιού προϊόντος από τη λίστα
+                userDetermine.getProducts().remove(product);
+
+                // Ενημέρωση του προϊόντος
                 product.setTitle(titleField.getText());
                 product.setDescription(descriptionField.getText());
                 product.setCategory(categoryField.getText());
@@ -255,11 +264,49 @@ public class AdminGUI extends JFrame {
                 product.setPrice(Double.parseDouble(priceField.getText().replace(",", ".")));
                 product.setQuantity(Double.parseDouble(quantityField.getText().replace(",", ".")));
 
-                userDetermine.saveProductsToFile();  // Αποθήκευση των προϊόντων στο αρχείο
-                JOptionPane.showMessageDialog(this, "Το προϊόν ενημερώθηκε!");
+                // Προσθήκη του ενημερωμένου προϊόντος στη λίστα
+                userDetermine.addProduct(product);
+
+                // Αποθήκευση των προϊόντων
+                userDetermine.saveProductsToFile();
+
+                JOptionPane.showMessageDialog(this, "Το προϊόν ενημερώθηκε επιτυχώς!");
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Σφάλμα κατά την επεξεργασία.");
             }
         }
-    }
-}
+       }
+    private void showStatistics() {
+        JPanel statsPanel = new JPanel(new GridLayout(2, 1));
+        JButton unavailableProductsButton = new JButton("Μη Διαθέσιμα Προϊόντα");
+        JButton helloButton = new JButton("Γεια σου");
+
+        unavailableProductsButton.addActionListener(e -> {
+            List<Product> unavailableProducts = new ArrayList<>();
+            for (Product product : userDetermine.getProducts()) {
+                if (product.getQuantity() == 0) {
+                    unavailableProducts.add(product);
+                }
+            }
+
+            if (unavailableProducts.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Δεν υπάρχουν μη διαθέσιμα προϊόντα.");
+            } else {
+                StringBuilder result = new StringBuilder("Μη διαθέσιμα προϊόντα:\n\n");
+                for (Product product : unavailableProducts) {
+                    result.append("Τίτλος: ").append(product.getTitle()).append("\n")
+                            .append("Κατηγορία: ").append(product.getCategory()).append("\n")
+                            .append("Υποκατηγορία: ").append(product.getSubcategory()).append("\n")
+                            .append("Τιμή: ").append(product.getPrice()).append("€\n\n");
+                }
+                displaySearchResults(result.toString());
+            }
+        });
+
+        helloButton.addActionListener(e -> JOptionPane.showMessageDialog(this, "Γεια σου!"));
+
+        statsPanel.add(unavailableProductsButton);
+        statsPanel.add(helloButton);
+
+        JOptionPane.showMessageDialog(this, statsPanel, "Προβολή Στατιστικών", JOptionPane.INFORMATION_MESSAGE);
+    }}
