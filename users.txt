@@ -1,5 +1,5 @@
 user1,password1,Customer
 user2,password2,Customer
+kostpil,kostas123,Customer
 admin1,password1,Admin
 admin2,password2,Admin
-kostas123,kostas123,Admin

@@ -3,36 +3,36 @@ package gui;
 import api.UserDetermine;
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 public class RegisterFrame extends JFrame {
-    private UserDetermine userDetermine;
-
-    public RegisterFrame(UserDetermine userDetermine, String role) {
-        this.userDetermine = userDetermine;
-
-        // Ρύθμιση παραθύρου
-        setTitle("Εγγραφή Χρήστη");
-        setSize(300, 200);
+    public RegisterFrame(UserDetermine userDetermine) {
+        setTitle("Εγγραφή Πελάτη");
+        setSize(400, 300);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        // Δημιουργία πάνελ
-        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
-        add(panel, BorderLayout.CENTER);
+        JPanel panel = new JPanel(new GridLayout(5, 2, 10, 10));
+        add(panel);
 
-        // Ετικέτες και πεδία εισαγωγής
+        JLabel firstNameLabel = new JLabel("Όνομα:");
+        JTextField firstNameField = new JTextField();
+
+        JLabel lastNameLabel = new JLabel("Επίθετο:");
+        JTextField lastNameField = new JTextField();
+
         JLabel usernameLabel = new JLabel("Username:");
         JTextField usernameField = new JTextField();
+
         JLabel passwordLabel = new JLabel("Password:");
         JPasswordField passwordField = new JPasswordField();
 
-        // Κουμπιά
         JButton registerButton = new JButton("Εγγραφή");
         JButton cancelButton = new JButton("Ακύρωση");
 
-        // Προσθήκη στοιχείων στο πάνελ
+        panel.add(firstNameLabel);
+        panel.add(firstNameField);
+        panel.add(lastNameLabel);
+        panel.add(lastNameField);
         panel.add(usernameLabel);
         panel.add(usernameField);
         panel.add(passwordLabel);
@@ -40,26 +40,30 @@ public class RegisterFrame extends JFrame {
         panel.add(registerButton);
         panel.add(cancelButton);
 
-        // Ενεργοποίηση κουμπιών
-        registerButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                String username = usernameField.getText();
-                String password = new String(passwordField.getPassword());
+        registerButton.addActionListener(e -> {
+            String firstName = firstNameField.getText().trim();
+            String lastName = lastNameField.getText().trim();
+            String username = usernameField.getText().trim();
+            String password = new String(passwordField.getPassword()).trim();
 
-                // Εγγραφή του νέου χρήστη
-                boolean success = userDetermine.registerCustomer(username, password, role);
+            if (firstName.isEmpty() || lastName.isEmpty() || username.isEmpty() || password.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Όλα τα πεδία είναι υποχρεωτικά!", "Σφάλμα", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
-                if (success) {
-                    JOptionPane.showMessageDialog(RegisterFrame.this, "Η εγγραφή ήταν επιτυχής!");
-                    dispose();  // Κλείσιμο της φόρμας
-                    new LoginFrame(userDetermine);  // Άνοιγμα Login
-                } else {
-                    JOptionPane.showMessageDialog(RegisterFrame.this, "Το όνομα χρήστη υπάρχει ήδη.");
-                }
+            if (userDetermine.registerCustomer(firstName, lastName, username, password)) {
+                JOptionPane.showMessageDialog(this, "Η εγγραφή ήταν επιτυχής!");
+                dispose();
+                new MainFrame(userDetermine).setVisible(true);
+            } else {
+                JOptionPane.showMessageDialog(this, "Το όνομα χρήστη υπάρχει ήδη!", "Σφάλμα", JOptionPane.ERROR_MESSAGE);
             }
         });
-        cancelButton.addActionListener(e -> dispose());  // Κλείσιμο της φόρμας
+
+        cancelButton.addActionListener(e -> {
+            dispose();
+            new MainFrame(userDetermine).setVisible(true);
+        });
 
         setVisible(true);
     }

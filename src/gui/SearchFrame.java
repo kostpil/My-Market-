@@ -51,7 +51,7 @@ public class SearchFrame extends JFrame {
                 String subcategoryQuery = JOptionPane.showInputDialog("Εισάγετε την υποκατηγορία:");
 
                 // Αναζήτηση προϊόντων με τίτλο, κατηγορία και υποκατηγορία
-                String result = userDetermine.searchProducts(searchQuery.trim(), categoryQuery.trim(), subcategoryQuery.trim());
+                String result = userDetermine.searchProducts(searchQuery.trim(), categoryQuery.trim(), subcategoryQuery.trim()).toString();
                 JOptionPane.showMessageDialog(null, result.isEmpty() ? "Δεν βρέθηκαν προϊόντα με τα κριτήρια αυτά." : result);
             }
         });}}

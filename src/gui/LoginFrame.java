@@ -5,8 +5,6 @@ import api.User;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 public class LoginFrame extends JFrame {
     private UserDetermine userDetermine;
@@ -43,30 +41,29 @@ public class LoginFrame extends JFrame {
         panel.add(cancelButton);
 
         // Ενεργοποίηση κουμπιών
-        loginButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                String username = usernameField.getText();
-                String password = new String(passwordField.getPassword());
+        loginButton.addActionListener(e -> {
+            String username = usernameField.getText().trim();
+            String password = new String(passwordField.getPassword()).trim();
 
-                User user = userDetermine.login(username, password);
-                if (user != null) {
-                    JOptionPane.showMessageDialog(LoginFrame.this, "Καλώς ήρθατε, " + username);
-                    dispose();  // Κλείσιμο της φόρμας σύνδεσης
-
-                    // Ανάλογα με τον τύπο χρήστη, ανοίγουμε το AdminGUI ή το CustomerGUI
-                    if ("Admin".equals(user.getRole())) {
-                        new AdminGUI(userDetermine);  // Άνοιγμα Admin Panel
-                    } else if ("Customer".equals(user.getRole())) {
-                        new CustomerGUI(userDetermine);  // Άνοιγμα Customer Panel
-                    }
+            User loggedInUser = userDetermine.login(username, password);
+            if (loggedInUser != null) {
+                JOptionPane.showMessageDialog(this, "Επιτυχής σύνδεση!");
+                // Άνοιγμα του κατάλληλου παραθύρου ανάλογα με το ρόλο
+                if (loggedInUser.getRole().equalsIgnoreCase("Admin")) {
+                    new AdminGUI(userDetermine).setVisible(true);
                 } else {
-                    JOptionPane.showMessageDialog(LoginFrame.this, "Λάθος username ή password!", "Σφάλμα", JOptionPane.ERROR_MESSAGE);
+                    new CustomerGUI(userDetermine).setVisible(true);
                 }
+                dispose();  // Κλείσιμο της φόρμας σύνδεσης
+            } else {
+                JOptionPane.showMessageDialog(this, "Λανθασμένο username ή password.", "Σφάλμα", JOptionPane.ERROR_MESSAGE);
             }
         });
 
-        cancelButton.addActionListener(e -> dispose());  // Κλείσιμο της φόρμας
+        cancelButton.addActionListener(e -> {
+            dispose();
+            new MainFrame(userDetermine).setVisible(true);
+        });
 
         setVisible(true);
     }
