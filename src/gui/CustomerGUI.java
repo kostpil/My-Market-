@@ -160,7 +160,11 @@ public class CustomerGUI extends JFrame {
             }
         }
     }
-
+    private void viewOrderHistory() {
+        // Εμφάνιση του ιστορικού παραγγελιών
+        String orderHistory = userDetermine.getOrderHistory().viewOrders();
+        JOptionPane.showMessageDialog(this, orderHistory, "Ιστορικό Παραγγελιών", JOptionPane.INFORMATION_MESSAGE);
+    }
 
     // Εμφάνιση Καλαθιού
     private void displayCart() {

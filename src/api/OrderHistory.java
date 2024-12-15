@@ -17,22 +17,26 @@ public class OrderHistory {
         System.out.println("Η παραγγελία προστέθηκε στο ιστορικό.");
     }
 
-    public void viewOrders() {
+    // Εμφάνιση ιστορικού παραγγελιών
+    public String viewOrders() {
         if (orders.isEmpty()) {
-            System.out.println("Δεν υπάρχουν παραγγελίες στο ιστορικό.");
+            return "Δεν υπάρχουν παραγγελίες.";
         } else {
+            StringBuilder sb = new StringBuilder();
             for (int i = 0; i < orders.size(); i++) {
                 ShoppingCart cart = orders.get(i);
-                System.out.println("Παραγγελία #" + (i + 1) + ":");
-                System.out.println("Ημερομηνία: " + cart.getOrderDate());
+                sb.append("Παραγγελία #").append(i + 1).append("\n");
+                sb.append("Ημερομηνία: ").append(cart.getOrderDate()).append("\n");
                 for (Map.Entry<Product, Double> entry : cart.getCart().entrySet()) {
-                    Product product = entry.getKey();
-                    double quantity = entry.getValue();
-                    System.out.println("Προϊόν: " + product.getTitle() + ", Ποσότητα: " + quantity + ", Κόστος: " + (product.getPrice() * quantity) + "€");
+                    sb.append(entry.getKey().getTitle()).append(" - Ποσότητα: ").append(entry.getValue())
+                            .append(" - Κόστος: ").append(entry.getKey().getPrice() * entry.getValue()).append("€\n");
                 }
+                sb.append("Συνολικό Κόστος: ").append(cart.calculateTotalCost()).append("€\n\n");
             }
+            return sb.toString();
         }
     }
+
     public static List<ShoppingCart> getOrders() {
         return orders;
     }
