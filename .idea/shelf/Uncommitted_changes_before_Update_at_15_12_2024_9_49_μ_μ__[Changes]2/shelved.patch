@@ -1,0 +1,300 @@
+Index: src/api/UserDetermine.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package api;\r\n\r\nimport java.io.*;\r\nimport java.util.ArrayList;\r\nimport java.util.HashMap;\r\nimport java.util.List;\r\nimport java.util.Map;\r\n\r\npublic class UserDetermine {\r\n    private static Map<String, User> users; // Χάρτης για αποθήκευση χρηστών\r\n    private User loggedInUser;        // Ο χρήστης που είναι συνδεδεμένος\r\n    private List<Product> products;   // Λίστα προϊόντων\r\n    private final List<String> reservedUsernames = List.of(\"admin1\", \"admin2\", \"user1\", \"user2\"); // Προκαθορισμένα usernames\r\n    private Customer customer;  // Αναφορά στον πελάτη\r\n\r\n    // Κατασκευαστής\r\n    public UserDetermine() {\r\n        users = new HashMap<>();  // Δημιουργία νέου HashMap\r\n        loggedInUser = null;\r\n        products = new ArrayList<>();  // Αρχικοποίηση της λίστας προϊόντων\r\n\r\n        // Φόρτωση χρηστών και προϊόντων\r\n        loadUsersFromFile(\"users.txt\");\r\n        loadProductsFromFile();\r\n    }\r\n    public List<Product> searchMatchingProducts(String searchType, String query) {\r\n        List<Product> result = new ArrayList<>();\r\n\r\n        // Αναζήτηση με τίτλο, κατηγορία ή υποκατηγορία\r\n        if (\"title\".equalsIgnoreCase(searchType)) {\r\n            for (Product product : getProducts()) {\r\n                if (product.getTitle().toLowerCase().contains(query.toLowerCase())) {\r\n                    result.add(product);\r\n                }\r\n            }\r\n        } else if (\"category\".equalsIgnoreCase(searchType)) {\r\n            for (Product product : getProducts()) {\r\n                if (product.getCategory().toLowerCase().contains(query.toLowerCase())) {\r\n                    result.add(product);\r\n                }\r\n            }\r\n        } else if (\"subcategory\".equalsIgnoreCase(searchType)) {\r\n            for (Product product : getProducts()) {\r\n                if (product.getSubcategory().toLowerCase().contains(query.toLowerCase())) {\r\n                    result.add(product);\r\n                }\r\n            }\r\n        }\r\n\r\n        return result;\r\n    }\r\n\r\n    // Μέθοδος για την αποθήκευση χρηστών στο αρχείο\r\n    public void saveUsersToFile(String filePath) {\r\n        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {\r\n            for (User user : users.values()) {\r\n                writer.write(user.getUserName() + \",\" + user.getPassword() + \",\" + user.getRole() + \"\\n\");\r\n            }\r\n            System.out.println(\"Users saved successfully to \" + filePath);\r\n        } catch (IOException e) {\r\n            System.out.println(\"Error saving users: \" + e.getMessage());\r\n        }\r\n    }\r\n\r\n    // Μέθοδος για τη φόρτωση χρηστών από το αρχείο\r\n    public void loadUsersFromFile(String filePath) {\r\n        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {\r\n            String line;\r\n            while ((line = reader.readLine()) != null) {\r\n                line = line.trim();\r\n                if (line.isEmpty()) continue; // Παράβλεψη κενών γραμμών\r\n\r\n                String[] parts = line.split(\",\");\r\n                if (parts.length != 3) {\r\n                    System.out.println(\"Invalid user entry: \" + line);\r\n                    continue;\r\n                }\r\n\r\n                String username = parts[0];\r\n                String password = parts[1];\r\n                String role = parts[2];\r\n                users.put(username, new User(username, password, role));\r\n            }\r\n            System.out.println(\"Users loaded successfully from \" + filePath);\r\n        } catch (IOException e) {\r\n            System.out.println(\"Error loading users: \" + e.getMessage());\r\n        }\r\n    }\r\n\r\n    // Μέθοδος Login\r\n    public User login(String username, String password) {\r\n        User user = users.get(username);\r\n        if (user != null && user.validateCredentials(password)) {\r\n            loggedInUser = user;\r\n            return loggedInUser;\r\n        }\r\n        return null;  // Επιστρέφει null αν ο χρήστης ή ο κωδικός είναι λάθος\r\n    }\r\n\r\n    // Μέθοδος Logout\r\n    public void logout() {\r\n        if (loggedInUser != null) {\r\n            loggedInUser = null;\r\n            System.out.println(\"User logged out.\");\r\n        }\r\n    }\r\n\r\n    // Μέθοδος Εγγραφής Πελάτη\r\n    public boolean registerCustomer(String firstName, String lastName, String username, String password) {\r\n        if (users.containsKey(username)) {\r\n            return false;  // Αν το username υπάρχει ήδη, επιστρέφει false\r\n        }\r\n\r\n        // Δημιουργία νέου χρήστη\r\n        User newUser = new User(username, password, \"Customer\");\r\n        newUser.setFirstName(firstName);\r\n        newUser.setLastName(lastName);\r\n\r\n        users.put(username, newUser);\r\n        saveUsersToFile(\"users.txt\");  // Αποθήκευση των χρηστών στο αρχείο\r\n\r\n        return true;  // Επιστρέφει true αν η εγγραφή ήταν επιτυχής\r\n    }\r\n\r\n    // Επιστρέφει τον συνδεδεμένο χρήστη\r\n    public User getLoggedInUser() {\r\n        return loggedInUser;\r\n    }\r\n\r\n    // Φόρτωση προϊόντων\r\n    private void loadProductsFromFile() {\r\n        try {\r\n            this.products = ProductLoader.loadProducts(\"products.txt\");\r\n        } catch (IOException e) {\r\n            System.out.println(\"Σφάλμα κατά τη φόρτωση προϊόντων: \" + e.getMessage());\r\n        }\r\n    }\r\n\r\n    // Αποθήκευση προϊόντων\r\n    public void saveProductsToFile() {\r\n        try (BufferedWriter writer = new BufferedWriter(new FileWriter(\"src/products.txt\"))) {  // Ανοίγουμε το αρχείο για εγγραφή\r\n            for (Product product : products) {\r\n                // Αποθηκεύουμε τα προϊόντα με την νέα μορφή\r\n                writer.write(\"Τίτλος: \" + product.getTitle() + \"\\n\");\r\n                writer.write(\"Περιγραφή: \" + product.getDescription() + \"\\n\");\r\n                writer.write(\"Κατηγορία: \" + product.getCategory() + \"\\n\");\r\n                writer.write(\"Υποκατηγορία: \" + product.getSubcategory() + \"\\n\");\r\n                writer.write(\"Τιμή: \" + product.getPrice() + \"€\\n\");\r\n                writer.write(\"Ποσότητα: \" + (int) product.getQuantity() + \"kg\\n\\n\");  // Ποσότητα ως int\r\n            }\r\n            System.out.println(\"Products saved successfully.\");\r\n        } catch (IOException e) {\r\n            System.out.println(\"Error saving products: \" + e.getMessage());\r\n        }\r\n    }\r\n\r\n    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία\r\n    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία\r\n    public String searchProducts(String title, String category, String subcategory) {\r\n        StringBuilder result = new StringBuilder();\r\n\r\n        // Αν δεν έχει οριστεί τίτλος ή κατηγορία, επιστρέφουμε όλα τα προϊόντα\r\n        if ((title == null || title.isEmpty()) && (category == null || category.isEmpty()) && (subcategory == null || subcategory.isEmpty())) {\r\n            for (Product product : products) {\r\n                result.append(\"Title: \").append(product.getTitle())\r\n                        .append(\"\\nCategory: \").append(product.getCategory())\r\n                        .append(\"\\nSubcategory: \").append(product.getSubcategory())\r\n                        .append(\"\\nPrice: \").append(product.getPrice())\r\n                        .append(\"€\\nQuantity: \").append((int) product.getQuantity()) // Εμφάνιση ποσότητας ως int\r\n                        .append(\"\\n\\n\");\r\n            }\r\n        } else {\r\n            // Αν υπάρχει τίτλος ή κατηγορία ή υποκατηγορία, κάνουμε την αναζήτηση\r\n            for (Product product : products) {\r\n                boolean matches = true;\r\n\r\n                if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {\r\n                    matches = false;\r\n                }\r\n\r\n                if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {\r\n                    matches = false;\r\n                }\r\n\r\n                if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {\r\n                    matches = false;\r\n                }\r\n\r\n                if (matches) {\r\n                    result.append(\"Title: \").append(product.getTitle())\r\n                            .append(\"\\nCategory: \").append(product.getCategory())\r\n                            .append(\"\\nSubcategory: \").append(product.getSubcategory())\r\n                            .append(\"\\nPrice: \").append(product.getPrice())\r\n                            .append(\"€\\nQuantity: \").append((int) product.getQuantity()) // Εμφάνιση ποσότητας ως int\r\n                            .append(\"\\n\\n\");\r\n                }\r\n            }\r\n        }\r\n\r\n        // Αν δεν βρέθηκαν προϊόντα, επιστρέφουμε το κατάλληλο μήνυμα\r\n        if (result.length() == 0) {\r\n            result.append(\"Δεν βρέθηκαν προϊόντα με τα δοσμένα κριτήρια.\");\r\n        }\r\n\r\n        return result.toString();\r\n    }\r\n    // Επιστροφή λίστας προϊόντων με βάση μερικό τίτλο\r\n    public List<Product> findProductsByPartialTitle(String partialTitle) {\r\n        List<Product> matchingProducts = new ArrayList<>();\r\n        for (Product product : products) {\r\n            if (product.getTitle().toLowerCase().contains(partialTitle.toLowerCase())) {\r\n                matchingProducts.add(product);\r\n            }\r\n        }\r\n        return matchingProducts;\r\n    }\r\n\r\n    // Προσθήκη προϊόντος\r\n    public void addProduct(Product product) {\r\n        products.add(product);\r\n        saveProductsToFile();\r\n    }\r\n    public List<ShoppingCart> getOrderHistory() {\r\n        return customer.orderHistory.getOrders();  // Επιστροφή των παραγγελιών από το ιστορικό του πελάτη\r\n    }\r\n    // Ενημέρωση προϊόντος\r\n    public void editProduct(Product product, String title, String description, double price, double quantity) {\r\n        // Ανανεώνουμε τα πεδία του προϊόντος\r\n        product.setTitle(title);\r\n        product.setDescription(description);\r\n        product.setPrice(price);\r\n        product.setQuantity(quantity);\r\n\r\n        // Επανεγγραφή των προϊόντων στο αρχείο μετά την επεξεργασία\r\n        saveProductsToFile();\r\n    }\r\n\r\n    // Επιστροφή λίστας προϊόντων\r\n    public List<Product> getProducts() {\r\n        return products;\r\n    }\r\n\r\n    // Βοηθητική μέθοδος για τη μορφοποίηση ενός προϊόντος σε String\r\n    private String formatProduct(Product product) {\r\n        return \"Title: \" + product.getTitle() +\r\n                \"\\nCategory: \" + product.getCategory() +\r\n                \"\\nSubcategory: \" + product.getSubcategory() +\r\n                \"\\nPrice: \" + product.getPrice() +\r\n                \"€\\nQuantity: \" + (int) product.getQuantity() +\r\n                \"\\n\\n\";\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/api/UserDetermine.java b/src/api/UserDetermine.java
+--- a/src/api/UserDetermine.java	(revision dddf6cbb02206c8313d33ae0a396440f7d35fa08)
++++ b/src/api/UserDetermine.java	(date 1734292185999)
+@@ -1,252 +1,0 @@
+-package api;
+-
+-import java.io.*;
+-import java.util.ArrayList;
+-import java.util.HashMap;
+-import java.util.List;
+-import java.util.Map;
+-
+-public class UserDetermine {
+-    private static Map<String, User> users; // Χάρτης για αποθήκευση χρηστών
+-    private User loggedInUser;        // Ο χρήστης που είναι συνδεδεμένος
+-    private List<Product> products;   // Λίστα προϊόντων
+-    private final List<String> reservedUsernames = List.of("admin1", "admin2", "user1", "user2"); // Προκαθορισμένα usernames
+-    private Customer customer;  // Αναφορά στον πελάτη
+-
+-    // Κατασκευαστής
+-    public UserDetermine() {
+-        users = new HashMap<>();  // Δημιουργία νέου HashMap
+-        loggedInUser = null;
+-        products = new ArrayList<>();  // Αρχικοποίηση της λίστας προϊόντων
+-
+-        // Φόρτωση χρηστών και προϊόντων
+-        loadUsersFromFile("users.txt");
+-        loadProductsFromFile();
+-    }
+-    public List<Product> searchMatchingProducts(String searchType, String query) {
+-        List<Product> result = new ArrayList<>();
+-
+-        // Αναζήτηση με τίτλο, κατηγορία ή υποκατηγορία
+-        if ("title".equalsIgnoreCase(searchType)) {
+-            for (Product product : getProducts()) {
+-                if (product.getTitle().toLowerCase().contains(query.toLowerCase())) {
+-                    result.add(product);
+-                }
+-            }
+-        } else if ("category".equalsIgnoreCase(searchType)) {
+-            for (Product product : getProducts()) {
+-                if (product.getCategory().toLowerCase().contains(query.toLowerCase())) {
+-                    result.add(product);
+-                }
+-            }
+-        } else if ("subcategory".equalsIgnoreCase(searchType)) {
+-            for (Product product : getProducts()) {
+-                if (product.getSubcategory().toLowerCase().contains(query.toLowerCase())) {
+-                    result.add(product);
+-                }
+-            }
+-        }
+-
+-        return result;
+-    }
+-
+-    // Μέθοδος για την αποθήκευση χρηστών στο αρχείο
+-    public void saveUsersToFile(String filePath) {
+-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+-            for (User user : users.values()) {
+-                writer.write(user.getUserName() + "," + user.getPassword() + "," + user.getRole() + "\n");
+-            }
+-            System.out.println("Users saved successfully to " + filePath);
+-        } catch (IOException e) {
+-            System.out.println("Error saving users: " + e.getMessage());
+-        }
+-    }
+-
+-    // Μέθοδος για τη φόρτωση χρηστών από το αρχείο
+-    public void loadUsersFromFile(String filePath) {
+-        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+-            String line;
+-            while ((line = reader.readLine()) != null) {
+-                line = line.trim();
+-                if (line.isEmpty()) continue; // Παράβλεψη κενών γραμμών
+-
+-                String[] parts = line.split(",");
+-                if (parts.length != 3) {
+-                    System.out.println("Invalid user entry: " + line);
+-                    continue;
+-                }
+-
+-                String username = parts[0];
+-                String password = parts[1];
+-                String role = parts[2];
+-                users.put(username, new User(username, password, role));
+-            }
+-            System.out.println("Users loaded successfully from " + filePath);
+-        } catch (IOException e) {
+-            System.out.println("Error loading users: " + e.getMessage());
+-        }
+-    }
+-
+-    // Μέθοδος Login
+-    public User login(String username, String password) {
+-        User user = users.get(username);
+-        if (user != null && user.validateCredentials(password)) {
+-            loggedInUser = user;
+-            return loggedInUser;
+-        }
+-        return null;  // Επιστρέφει null αν ο χρήστης ή ο κωδικός είναι λάθος
+-    }
+-
+-    // Μέθοδος Logout
+-    public void logout() {
+-        if (loggedInUser != null) {
+-            loggedInUser = null;
+-            System.out.println("User logged out.");
+-        }
+-    }
+-
+-    // Μέθοδος Εγγραφής Πελάτη
+-    public boolean registerCustomer(String firstName, String lastName, String username, String password) {
+-        if (users.containsKey(username)) {
+-            return false;  // Αν το username υπάρχει ήδη, επιστρέφει false
+-        }
+-
+-        // Δημιουργία νέου χρήστη
+-        User newUser = new User(username, password, "Customer");
+-        newUser.setFirstName(firstName);
+-        newUser.setLastName(lastName);
+-
+-        users.put(username, newUser);
+-        saveUsersToFile("users.txt");  // Αποθήκευση των χρηστών στο αρχείο
+-
+-        return true;  // Επιστρέφει true αν η εγγραφή ήταν επιτυχής
+-    }
+-
+-    // Επιστρέφει τον συνδεδεμένο χρήστη
+-    public User getLoggedInUser() {
+-        return loggedInUser;
+-    }
+-
+-    // Φόρτωση προϊόντων
+-    private void loadProductsFromFile() {
+-        try {
+-            this.products = ProductLoader.loadProducts("products.txt");
+-        } catch (IOException e) {
+-            System.out.println("Σφάλμα κατά τη φόρτωση προϊόντων: " + e.getMessage());
+-        }
+-    }
+-
+-    // Αποθήκευση προϊόντων
+-    public void saveProductsToFile() {
+-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/products.txt"))) {  // Ανοίγουμε το αρχείο για εγγραφή
+-            for (Product product : products) {
+-                // Αποθηκεύουμε τα προϊόντα με την νέα μορφή
+-                writer.write("Τίτλος: " + product.getTitle() + "\n");
+-                writer.write("Περιγραφή: " + product.getDescription() + "\n");
+-                writer.write("Κατηγορία: " + product.getCategory() + "\n");
+-                writer.write("Υποκατηγορία: " + product.getSubcategory() + "\n");
+-                writer.write("Τιμή: " + product.getPrice() + "€\n");
+-                writer.write("Ποσότητα: " + (int) product.getQuantity() + "kg\n\n");  // Ποσότητα ως int
+-            }
+-            System.out.println("Products saved successfully.");
+-        } catch (IOException e) {
+-            System.out.println("Error saving products: " + e.getMessage());
+-        }
+-    }
+-
+-    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία
+-    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία
+-    public String searchProducts(String title, String category, String subcategory) {
+-        StringBuilder result = new StringBuilder();
+-
+-        // Αν δεν έχει οριστεί τίτλος ή κατηγορία, επιστρέφουμε όλα τα προϊόντα
+-        if ((title == null || title.isEmpty()) && (category == null || category.isEmpty()) && (subcategory == null || subcategory.isEmpty())) {
+-            for (Product product : products) {
+-                result.append("Title: ").append(product.getTitle())
+-                        .append("\nCategory: ").append(product.getCategory())
+-                        .append("\nSubcategory: ").append(product.getSubcategory())
+-                        .append("\nPrice: ").append(product.getPrice())
+-                        .append("€\nQuantity: ").append((int) product.getQuantity()) // Εμφάνιση ποσότητας ως int
+-                        .append("\n\n");
+-            }
+-        } else {
+-            // Αν υπάρχει τίτλος ή κατηγορία ή υποκατηγορία, κάνουμε την αναζήτηση
+-            for (Product product : products) {
+-                boolean matches = true;
+-
+-                if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+-                    matches = false;
+-                }
+-
+-                if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {
+-                    matches = false;
+-                }
+-
+-                if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {
+-                    matches = false;
+-                }
+-
+-                if (matches) {
+-                    result.append("Title: ").append(product.getTitle())
+-                            .append("\nCategory: ").append(product.getCategory())
+-                            .append("\nSubcategory: ").append(product.getSubcategory())
+-                            .append("\nPrice: ").append(product.getPrice())
+-                            .append("€\nQuantity: ").append((int) product.getQuantity()) // Εμφάνιση ποσότητας ως int
+-                            .append("\n\n");
+-                }
+-            }
+-        }
+-
+-        // Αν δεν βρέθηκαν προϊόντα, επιστρέφουμε το κατάλληλο μήνυμα
+-        if (result.length() == 0) {
+-            result.append("Δεν βρέθηκαν προϊόντα με τα δοσμένα κριτήρια.");
+-        }
+-
+-        return result.toString();
+-    }
+-    // Επιστροφή λίστας προϊόντων με βάση μερικό τίτλο
+-    public List<Product> findProductsByPartialTitle(String partialTitle) {
+-        List<Product> matchingProducts = new ArrayList<>();
+-        for (Product product : products) {
+-            if (product.getTitle().toLowerCase().contains(partialTitle.toLowerCase())) {
+-                matchingProducts.add(product);
+-            }
+-        }
+-        return matchingProducts;
+-    }
+-
+-    // Προσθήκη προϊόντος
+-    public void addProduct(Product product) {
+-        products.add(product);
+-        saveProductsToFile();
+-    }
+-    public List<ShoppingCart> getOrderHistory() {
+-        return customer.orderHistory.getOrders();  // Επιστροφή των παραγγελιών από το ιστορικό του πελάτη
+-    }
+-    // Ενημέρωση προϊόντος
+-    public void editProduct(Product product, String title, String description, double price, double quantity) {
+-        // Ανανεώνουμε τα πεδία του προϊόντος
+-        product.setTitle(title);
+-        product.setDescription(description);
+-        product.setPrice(price);
+-        product.setQuantity(quantity);
+-
+-        // Επανεγγραφή των προϊόντων στο αρχείο μετά την επεξεργασία
+-        saveProductsToFile();
+-    }
+-
+-    // Επιστροφή λίστας προϊόντων
+-    public List<Product> getProducts() {
+-        return products;
+-    }
+-
+-    // Βοηθητική μέθοδος για τη μορφοποίηση ενός προϊόντος σε String
+-    private String formatProduct(Product product) {
+-        return "Title: " + product.getTitle() +
+-                "\nCategory: " + product.getCategory() +
+-                "\nSubcategory: " + product.getSubcategory() +
+-                "\nPrice: " + product.getPrice() +
+-                "€\nQuantity: " + (int) product.getQuantity() +
+-                "\n\n";
+-    }
+-}
+\ No newline at end of file
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"4962100c-d0a3-448f-8930-2e998309a824\" name=\"Changes\" comment=\"etoimo aggele\">\r\n      <change beforePath=\"$PROJECT_DIR$/src/api/ShoppingCart.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/api/ShoppingCart.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/api/UserDetermine.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/api/UserDetermine.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/gui/CustomerGUI.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/gui/CustomerGUI.java\" afterDir=\"false\" />\r\n    </list>\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"FileTemplateManagerImpl\">\r\n    <option name=\"RECENT_TEMPLATES\">\r\n      <list>\r\n        <option value=\"JUnit4 Test Class\" />\r\n        <option value=\"Class\" />\r\n      </list>\r\n    </option>\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"MarkdownSettingsMigration\">\r\n    <option name=\"stateVersion\" value=\"1\" />\r\n  </component>\r\n  <component name=\"ProjectId\" id=\"2XVC4ip36KyWLXXhPKCRj0t46sa\" />\r\n  <component name=\"ProjectLevelVcsManager\">\r\n    <ConfirmationsSetting value=\"2\" id=\"Add\" />\r\n  </component>\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\">{\r\n  &quot;keyToString&quot;: {\r\n    &quot;Downloaded.Files.Path.Enabled&quot;: &quot;true&quot;,\r\n    &quot;Repository.Attach.Annotations&quot;: &quot;false&quot;,\r\n    &quot;Repository.Attach.JavaDocs&quot;: &quot;false&quot;,\r\n    &quot;Repository.Attach.Sources&quot;: &quot;false&quot;,\r\n    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,\r\n    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit4&quot;,\r\n    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit4&quot;: &quot;&quot;,\r\n    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;\r\n  }\r\n}</component>\r\n  <component name=\"RecentsManager\">\r\n    <key name=\"CreateClassDialog.RecentsKey\">\r\n      <recent name=\"gui\" />\r\n    </key>\r\n    <key name=\"CreateTestDialog.Recents.Supers\">\r\n      <recent name=\"\" />\r\n    </key>\r\n    <key name=\"MoveFile.RECENT_KEYS\">\r\n      <recent name=\"C:\\Users\\kosta\\IdeaProjects\\mymarket-4556-4568\\src\" />\r\n      <recent name=\"C:\\Users\\kosta\\IdeaProjects\\mymarket-4556-4568\\src\\api\" />\r\n    </key>\r\n    <key name=\"CreateTestDialog.RecentsKey\">\r\n      <recent name=\"api\" />\r\n      <recent name=\"\" />\r\n    </key>\r\n  </component>\r\n  <component name=\"RunManager\" selected=\"Application.MainFrame\">\r\n    <configuration name=\"LoginForm\" type=\"Application\" factoryName=\"Application\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"gui.LoginForm\" />\r\n      <module name=\"MyMarket\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"gui.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"Main\" type=\"Application\" factoryName=\"Application\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"Main\" />\r\n      <module name=\"MyMarket\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"MainFrame\" type=\"Application\" factoryName=\"Application\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"gui.MainFrame\" />\r\n      <module name=\"MyMarket\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"gui.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"ProductTest\" type=\"JUnit\" factoryName=\"JUnit\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <module name=\"MyMarket\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"api.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <option name=\"PACKAGE_NAME\" value=\"api\" />\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"api.ProductTest\" />\r\n      <option name=\"TEST_OBJECT\" value=\"class\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"TestTODELETE\" type=\"JUnit\" factoryName=\"JUnit\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <module name=\"MyMarket\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"api.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <option name=\"PACKAGE_NAME\" value=\"api\" />\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"api.TestTODELETE\" />\r\n      <option name=\"TEST_OBJECT\" value=\"class\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <recent_temporary>\r\n      <list>\r\n        <item itemvalue=\"Application.MainFrame\" />\r\n        <item itemvalue=\"Application.Main\" />\r\n        <item itemvalue=\"Application.LoginForm\" />\r\n        <item itemvalue=\"JUnit.ProductTest\" />\r\n        <item itemvalue=\"JUnit.TestTODELETE\" />\r\n      </list>\r\n    </recent_temporary>\r\n  </component>\r\n  <component name=\"SpellCheckerSettings\" RuntimeDictionaries=\"0\" Folders=\"0\" CustomDictionaries=\"0\" DefaultDictionary=\"application-level\" UseSingleDictionary=\"true\" transferred=\"true\" />\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"4962100c-d0a3-448f-8930-2e998309a824\" name=\"Changes\" comment=\"\" />\r\n      <created>1698704670560</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1698704670560</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00001\" summary=\"ελα ετοιμο\">\r\n      <created>1732034534932</created>\r\n      <option name=\"number\" value=\"00001\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732034534932</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00002\" summary=\"ola entaksei\">\r\n      <created>1732037730904</created>\r\n      <option name=\"number\" value=\"00002\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00002\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732037730904</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00003\" summary=\"ola entaksei\">\r\n      <created>1732042084446</created>\r\n      <option name=\"number\" value=\"00003\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00003\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732042084446</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00004\" summary=\"ola entaksei\">\r\n      <created>1732640136766</created>\r\n      <option name=\"number\" value=\"00004\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00004\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732640136766</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00005\" summary=\"etoimo aggele\">\r\n      <created>1732804570225</created>\r\n      <option name=\"number\" value=\"00005\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00005\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732804570225</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00006\" summary=\"etoimo aggele\">\r\n      <created>1733472541144</created>\r\n      <option name=\"number\" value=\"00006\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00006\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1733472541144</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00007\" summary=\"etoimo aggele\">\r\n      <created>1733472947453</created>\r\n      <option name=\"number\" value=\"00007\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00007\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1733472947453</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00008\" summary=\"etoimo aggele\">\r\n      <created>1733844931389</created>\r\n      <option name=\"number\" value=\"00008\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00008\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1733844931389</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00009\" summary=\"etoimo aggele\">\r\n      <created>1733854888790</created>\r\n      <option name=\"number\" value=\"00009\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00009\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1733854888790</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00010\" summary=\"etoimo aggele\">\r\n      <created>1734011925370</created>\r\n      <option name=\"number\" value=\"00010\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00010\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1734011925370</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00011\" summary=\"etoimo aggele\">\r\n      <created>1734015622336</created>\r\n      <option name=\"number\" value=\"00011\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00011\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1734015622336</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00012\" summary=\"etoimo aggele\">\r\n      <created>1734026344477</created>\r\n      <option name=\"number\" value=\"00012\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00012\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1734026344477</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00013\" summary=\"etoimo aggele\">\r\n      <created>1734137774597</created>\r\n      <option name=\"number\" value=\"00013\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00013\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1734137774597</updated>\r\n    </task>\r\n    <option name=\"localTasksCounter\" value=\"14\" />\r\n    <servers />\r\n  </component>\r\n  <component name=\"Vcs.Log.Tabs.Properties\">\r\n    <option name=\"TAB_STATES\">\r\n      <map>\r\n        <entry key=\"MAIN\">\r\n          <value>\r\n            <State />\r\n          </value>\r\n        </entry>\r\n      </map>\r\n    </option>\r\n  </component>\r\n  <component name=\"VcsManagerConfiguration\">\r\n    <MESSAGE value=\"ελα ετοιμο\" />\r\n    <MESSAGE value=\"ola entaksei\" />\r\n    <MESSAGE value=\"etoimo aggele\" />\r\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"etoimo aggele\" />\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision dddf6cbb02206c8313d33ae0a396440f7d35fa08)
++++ b/.idea/workspace.xml	(date 1734292128802)
+@@ -5,9 +5,7 @@
+   </component>
+   <component name="ChangeListManager">
+     <list default="true" id="4962100c-d0a3-448f-8930-2e998309a824" name="Changes" comment="etoimo aggele">
+-      <change beforePath="$PROJECT_DIR$/src/api/ShoppingCart.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/ShoppingCart.java" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/src/api/UserDetermine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/UserDetermine.java" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/gui/CustomerGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/CustomerGUI.java" afterDir="false" />
+     </list>
+     <option name="SHOW_DIALOG" value="false" />
+     <option name="HIGHLIGHT_CONFLICTS" value="true" />
+@@ -239,7 +237,14 @@
+       <option name="project" value="LOCAL" />
+       <updated>1734137774597</updated>
+     </task>
+-    <option name="localTasksCounter" value="14" />
++    <task id="LOCAL-00014" summary="etoimo aggele">
++      <created>1734291927963</created>
++      <option name="number" value="00014" />
++      <option name="presentableId" value="LOCAL-00014" />
++      <option name="project" value="LOCAL" />
++      <updated>1734291927963</updated>
++    </task>
++    <option name="localTasksCounter" value="15" />
+     <servers />
+   </component>
+   <component name="Vcs.Log.Tabs.Properties">

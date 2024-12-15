@@ -1,0 +1,510 @@
+Index: src/gui/CustomerGUI.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package gui;\r\n\r\nimport api.Product;\r\nimport api.UserDetermine;\r\n\r\nimport javax.swing.*;\r\nimport java.awt.*;\r\nimport java.util.HashMap;\r\nimport java.util.List;\r\nimport java.util.Map;\r\n\r\npublic class CustomerGUI extends JFrame {\r\n    private UserDetermine userDetermine;\r\n    private Map<Product, Double> cart; // Καλάθι προϊόντων με ποσότητα\r\n\r\n    public CustomerGUI(UserDetermine userDetermine) {\r\n        this.userDetermine = userDetermine;\r\n        this.cart = new HashMap<>();\r\n\r\n        // Ρύθμιση παραθύρου\r\n        setTitle(\"Customer Panel\");\r\n        setSize(600, 400);\r\n        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);\r\n        setLocationRelativeTo(null); // Τοποθέτηση στο κέντρο της οθόνης\r\n\r\n        // Δημιουργία πάνελ\r\n        JPanel panel = new JPanel(new BorderLayout());\r\n\r\n        // Ετικέτα καλωσορίσματος\r\n        JLabel welcomeLabel = new JLabel(\"Καλωσορίσατε στο Customer Panel\", SwingConstants.CENTER);\r\n        welcomeLabel.setFont(new Font(\"Arial\", Font.BOLD, 20));\r\n        panel.add(welcomeLabel, BorderLayout.NORTH);\r\n\r\n        // Προσθήκη λειτουργιών (π.χ., κουμπιά για αναζήτηση προϊόντων)\r\n        JPanel buttonPanel = new JPanel(new FlowLayout());\r\n\r\n        JButton searchProductButton = new JButton(\"Αναζήτηση Προϊόντων\");\r\n        JButton viewCartButton = new JButton(\"Προβολή Καλαθιού\");\r\n        JButton viewOrderHistoryButton = new JButton(\"Ιστορικό Παραγγελιών\");\r\n\r\n        buttonPanel.add(searchProductButton);\r\n        buttonPanel.add(viewCartButton);\r\n        buttonPanel.add(viewOrderHistoryButton);\r\n\r\n        panel.add(buttonPanel, BorderLayout.CENTER);\r\n\r\n        // Προσθήκη κουμπιών στο παράθυρο\r\n        add(panel);\r\n\r\n        // Ενεργοποίηση κουμπιών\r\n        searchProductButton.addActionListener(e -> searchProducts());\r\n        viewCartButton.addActionListener(e -> displayCart());\r\n        viewOrderHistoryButton.addActionListener(e -> JOptionPane.showMessageDialog(this, \"Λειτουργία προβολής ιστορικού παραγγελιών δεν υλοποιήθηκε ακόμα.\"));\r\n\r\n        // Προσθήκη κουμπιού αποσύνδεσης\r\n        JButton logoutButton = new JButton(\"Αποσύνδεση\");\r\n        panel.add(logoutButton, BorderLayout.SOUTH);\r\n\r\n        logoutButton.addActionListener(e -> {\r\n            userDetermine.logout();\r\n            JOptionPane.showMessageDialog(this, \"Έχετε αποσυνδεθεί.\");\r\n            new MainFrame(userDetermine).setVisible(true);\r\n            dispose();\r\n        });\r\n\r\n        setVisible(true);\r\n    }\r\n\r\n    // Λειτουργία Αναζήτησης Προϊόντων\r\n    private void searchProducts() {\r\n        String[] options = {\"Αναζήτηση με Τίτλο\", \"Αναζήτηση με Κατηγορία\", \"Αναζήτηση με Υποκατηγορία\"};\r\n        int choice = JOptionPane.showOptionDialog(this,\r\n                \"Επιλέξτε τον τύπο αναζήτησης\",\r\n                \"Αναζήτηση Προϊόντων\",\r\n                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,\r\n                null, options, options[0]);\r\n\r\n        String title = \"\", category = \"\", subcategory = \"\";\r\n\r\n        if (choice == 0) {\r\n            title = JOptionPane.showInputDialog(this, \"Εισάγετε τον τίτλο του προϊόντος:\");\r\n        } else if (choice == 1) {\r\n            category = JOptionPane.showInputDialog(this, \"Εισάγετε την κατηγορία του προϊόντος:\");\r\n        } else if (choice == 2) {\r\n            subcategory = JOptionPane.showInputDialog(this, \"Εισάγετε την υποκατηγορία του προϊόντος:\");\r\n        }\r\n\r\n        // Χρήση της νέας μεθόδου για αναζήτηση\r\n        List<Product> matchingProducts = userDetermine.searchMatchingProducts(title, category, subcategory);\r\n\r\n        // Εμφάνιση αποτελεσμάτων\r\n        displaySearchResults(matchingProducts);\r\n    }\r\n    // Εμφάνιση Αποτελεσμάτων Αναζήτησης με Επιλογή Προσθήκης στο Καλάθι\r\n    // Εμφάνιση Αποτελεσμάτων Αναζήτησης με Επιλογή Προσθήκης στο Καλάθι\r\n    private void displaySearchResults(List<Product> matchingProducts) {\r\n        if (matchingProducts.isEmpty()) {\r\n            JOptionPane.showMessageDialog(this, \"Δεν βρέθηκαν προϊόντα.\");\r\n            return;\r\n        }\r\n\r\n        // Δημιουργία πάνελ για τα αποτελέσματα\r\n        JPanel resultsPanel = new JPanel();\r\n        resultsPanel.setLayout(new BoxLayout(resultsPanel, BoxLayout.Y_AXIS)); // Κατακόρυφη διάταξη\r\n\r\n        // Στυλ για κάθε προϊόν\r\n        for (Product product : matchingProducts) {\r\n            JPanel productPanel = new JPanel(); // Ξεχωριστό πάνελ για κάθε προϊόν\r\n            productPanel.setLayout(new BoxLayout(productPanel, BoxLayout.Y_AXIS));\r\n            productPanel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1)); // Περιγράμματα\r\n\r\n            // Προσθήκη πληροφοριών προϊόντος σε ξεχωριστές γραμμές\r\n            JLabel titleLabel = new JLabel(\"Τίτλος: \" + product.getTitle());\r\n            JLabel categoryLabel = new JLabel(\"Κατηγορία: \" + product.getCategory());\r\n            JLabel subcategoryLabel = new JLabel(\"Υποκατηγορία: \" + product.getSubcategory());\r\n            JLabel priceLabel = new JLabel(\"Τιμή: \" + product.getPrice() + \"€\");\r\n            JLabel quantityLabel = new JLabel(\"Διαθέσιμη Ποσότητα: \" + (int) product.getQuantity());\r\n\r\n            // Κουμπί για προσθήκη στο καλάθι\r\n            JButton addToCartButton = new JButton(\"Προσθήκη στο Καλάθι\");\r\n            addToCartButton.addActionListener(e -> addToCart(product)); // Προσθήκη στο καλάθι\r\n\r\n            // Προσθήκη στοιχείων στο productPanel\r\n            productPanel.add(titleLabel);\r\n            productPanel.add(categoryLabel);\r\n            productPanel.add(subcategoryLabel);\r\n            productPanel.add(priceLabel);\r\n            productPanel.add(quantityLabel);\r\n            productPanel.add(addToCartButton);\r\n\r\n            // Κενό μεταξύ των προϊόντων\r\n            productPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));\r\n\r\n            // Προσθήκη του productPanel στο resultsPanel\r\n            resultsPanel.add(productPanel);\r\n        }\r\n\r\n        // Τελικό ScrollPane για την προβολή των προϊόντων\r\n        JScrollPane scrollPane = new JScrollPane(resultsPanel);\r\n        scrollPane.setPreferredSize(new Dimension(500, 400));\r\n\r\n        JOptionPane.showMessageDialog(this, scrollPane, \"Αποτελέσματα Αναζήτησης\", JOptionPane.INFORMATION_MESSAGE);\r\n    }\r\n\r\n    // Προσθήκη στο Καλάθι\r\n    private void addToCart(Product product) {\r\n        String quantityStr = JOptionPane.showInputDialog(this, \"Εισάγετε την ποσότητα που θέλετε να προσθέσετε:\");\r\n        if (quantityStr != null && !quantityStr.trim().isEmpty()) {\r\n            try {\r\n                double quantity = Double.parseDouble(quantityStr);\r\n                if (quantity <= 0 || quantity > product.getQuantity()) {\r\n                    JOptionPane.showMessageDialog(this, \"Η ποσότητα δεν είναι έγκυρη ή υπερβαίνει τη διαθεσιμότητα.\");\r\n                } else {\r\n                    cart.put(product, cart.getOrDefault(product, 0.0) + quantity);\r\n                    product.setQuantity(product.getQuantity() - quantity); // Μείωση της διαθεσιμότητας\r\n                    JOptionPane.showMessageDialog(this, \"Το προϊόν προστέθηκε στο καλάθι.\");\r\n                }\r\n            } catch (NumberFormatException ex) {\r\n                JOptionPane.showMessageDialog(this, \"Παρακαλώ εισάγετε έγκυρο αριθμό.\");\r\n            }\r\n        }\r\n    }\r\n\r\n\r\n    // Εμφάνιση Καλαθιού\r\n    private void displayCart() {\r\n        if (cart.isEmpty()) {\r\n            JOptionPane.showMessageDialog(this, \"Το καλάθι σας είναι άδειο.\");\r\n            return;\r\n        }\r\n\r\n        StringBuilder cartDetails = new StringBuilder(\"Περιεχόμενα Καλαθιού:\\n\\n\");\r\n        for (Map.Entry<Product, Double> entry : cart.entrySet()) {\r\n            cartDetails.append(entry.getKey().getTitle())\r\n                    .append(\" - Ποσότητα: \").append(entry.getValue()).append(\"\\n\");\r\n        }\r\n\r\n        JTextArea textArea = new JTextArea(cartDetails.toString());\r\n        textArea.setEditable(false);\r\n\r\n        JScrollPane scrollPane = new JScrollPane(textArea);\r\n        scrollPane.setPreferredSize(new Dimension(500, 300));\r\n\r\n        JOptionPane.showMessageDialog(this, scrollPane, \"Καλάθι\", JOptionPane.INFORMATION_MESSAGE);\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/gui/CustomerGUI.java b/src/gui/CustomerGUI.java
+--- a/src/gui/CustomerGUI.java	(revision ead63645041b9dd36c6c3049579597eb9f8d0d33)
++++ b/src/gui/CustomerGUI.java	(date 1734289162820)
+@@ -1,73 +1,99 @@
+ package gui;
+ 
+ import api.Product;
++import api.ShoppingCart;
+ import api.UserDetermine;
+ 
+ import javax.swing.*;
+ import java.awt.*;
+-import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+ 
+ public class CustomerGUI extends JFrame {
+-    private UserDetermine userDetermine;
+-    private Map<Product, Double> cart; // Καλάθι προϊόντων με ποσότητα
++    private UserDetermine userDetermine;  // Για αναζήτηση προϊόντων
++    private ShoppingCart shoppingCart;   // Για διαχείριση καλαθιού
+ 
+     public CustomerGUI(UserDetermine userDetermine) {
+         this.userDetermine = userDetermine;
+-        this.cart = new HashMap<>();
++        this.shoppingCart = new ShoppingCart();
+ 
+         // Ρύθμιση παραθύρου
+         setTitle("Customer Panel");
+-        setSize(600, 400);
++        setSize(400, 500); // Μικρότερο μέγεθος για να ταιριάζει με το admin
+         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+         setLocationRelativeTo(null); // Τοποθέτηση στο κέντρο της οθόνης
+ 
+-        // Δημιουργία πάνελ
+-        JPanel panel = new JPanel(new BorderLayout());
++        // Δημιουργία κύριου πάνελ
++        JPanel mainPanel = new JPanel();
++        mainPanel.setLayout(new BorderLayout());
++        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10)); // Κενά περιθώρια
+ 
+         // Ετικέτα καλωσορίσματος
+-        JLabel welcomeLabel = new JLabel("Καλωσορίσατε στο Customer Panel", SwingConstants.CENTER);
++        JLabel welcomeLabel = new JLabel("CUSTOMER PANEL", SwingConstants.CENTER);
+         welcomeLabel.setFont(new Font("Arial", Font.BOLD, 20));
+-        panel.add(welcomeLabel, BorderLayout.NORTH);
++        welcomeLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 20, 0)); // Κενά πάνω και κάτω
++        mainPanel.add(welcomeLabel, BorderLayout.NORTH);
+ 
+-        // Προσθήκη λειτουργιών (π.χ., κουμπιά για αναζήτηση προϊόντων)
+-        JPanel buttonPanel = new JPanel(new FlowLayout());
++        // Πάνελ για κουμπιά λειτουργιών
++        JPanel buttonPanel = new JPanel();
++        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
++        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+ 
+         JButton searchProductButton = new JButton("Αναζήτηση Προϊόντων");
+         JButton viewCartButton = new JButton("Προβολή Καλαθιού");
+         JButton viewOrderHistoryButton = new JButton("Ιστορικό Παραγγελιών");
+ 
+-        buttonPanel.add(searchProductButton);
+-        buttonPanel.add(viewCartButton);
+-        buttonPanel.add(viewOrderHistoryButton);
++        // Προσθήκη κουμπιών στο πάνελ
++        buttonPanel.add(createButtonPanel(searchProductButton));
++        buttonPanel.add(createButtonPanel(viewCartButton));
++        buttonPanel.add(createButtonPanel(viewOrderHistoryButton));
+ 
+-        panel.add(buttonPanel, BorderLayout.CENTER);
++        mainPanel.add(buttonPanel, BorderLayout.CENTER);
+ 
+-        // Προσθήκη κουμπιών στο παράθυρο
+-        add(panel);
+-
+-        // Ενεργοποίηση κουμπιών
++        // Ενεργοποίηση λειτουργιών
+         searchProductButton.addActionListener(e -> searchProducts());
+-        viewCartButton.addActionListener(e -> displayCart());
+-        viewOrderHistoryButton.addActionListener(e -> JOptionPane.showMessageDialog(this, "Λειτουργία προβολής ιστορικού παραγγελιών δεν υλοποιήθηκε ακόμα."));
++        viewCartButton.addActionListener(e -> viewCart());
++        viewOrderHistoryButton.addActionListener(e -> viewOrderHistory());
+ 
+-        // Προσθήκη κουμπιού αποσύνδεσης
++        // Κουμπί αποσύνδεσης
+         JButton logoutButton = new JButton("Αποσύνδεση");
+-        panel.add(logoutButton, BorderLayout.SOUTH);
++        logoutButton.setFont(new Font("Arial", Font.PLAIN, 12));
++        logoutButton.setBackground(Color.LIGHT_GRAY); // Λεπτό φόντο
++        logoutButton.setFocusPainted(false); // Αφαίρεση περιγράμματος εστίασης
++        logoutButton.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10)); // Περίγραμμα
+ 
+         logoutButton.addActionListener(e -> {
+             userDetermine.logout();
+             JOptionPane.showMessageDialog(this, "Έχετε αποσυνδεθεί.");
+             new MainFrame(userDetermine).setVisible(true);
+-            dispose();
++            dispose(); // Κλείσιμο του CustomerGUI
+         });
++
++        JPanel logoutPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
++        logoutPanel.add(logoutButton);
++        mainPanel.add(logoutPanel, BorderLayout.SOUTH);
++
++        // Προσθήκη του πάνελ στο παράθυρο
++        add(mainPanel);
+ 
+         setVisible(true);
+     }
+ 
+-    // Λειτουργία Αναζήτησης Προϊόντων
++    // Δημιουργεί ένα πάνελ για να τοποθετεί κάθε κουμπί με κενά γύρω του
++    private JPanel createButtonPanel(JButton button) {
++        button.setAlignmentX(Component.CENTER_ALIGNMENT);
++        button.setMaximumSize(new Dimension(200, 40)); // Όριο στο μέγεθος των κουμπιών
++        button.setFont(new Font("Arial", Font.PLAIN, 14));
++        JPanel panel = new JPanel();
++        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
++        panel.add(button);
++        panel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0)); // Κενά πάνω και κάτω
++        return panel;
++    }
++
++    // Μέθοδος για αναζήτηση προϊόντων
+     private void searchProducts() {
++        // Ορίζουμε τις επιλογές αναζήτησης
+         String[] options = {"Αναζήτηση με Τίτλο", "Αναζήτηση με Κατηγορία", "Αναζήτηση με Υποκατηγορία"};
+         int choice = JOptionPane.showOptionDialog(this,
+                 "Επιλέξτε τον τύπο αναζήτησης",
+@@ -75,112 +101,175 @@
+                 JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
+                 null, options, options[0]);
+ 
+-        String title = "", category = "", subcategory = "";
++        String query = ""; // Ανάλογα με την επιλογή, ορίζουμε το query για τίτλο, κατηγορία ή υποκατηγορία
++        String category = "";
++        String subcategory = "";
+ 
+-        if (choice == 0) {
+-            title = JOptionPane.showInputDialog(this, "Εισάγετε τον τίτλο του προϊόντος:");
+-        } else if (choice == 1) {
+-            category = JOptionPane.showInputDialog(this, "Εισάγετε την κατηγορία του προϊόντος:");
+-        } else if (choice == 2) {
+-            subcategory = JOptionPane.showInputDialog(this, "Εισάγετε την υποκατηγορία του προϊόντος:");
++        // Ανάλογα με την επιλογή του χρήστη, εισάγουμε τα δεδομένα
++        if (choice == 0) { // Αναζήτηση με τίτλο
++            query = JOptionPane.showInputDialog("Εισάγετε τίτλο προϊόντος:");
++        } else if (choice == 1) { // Αναζήτηση με κατηγορία
++            category = JOptionPane.showInputDialog("Εισάγετε κατηγορία προϊόντος:");
++        } else if (choice == 2) { // Αναζήτηση με υποκατηγορία
++            subcategory = JOptionPane.showInputDialog("Εισάγετε υποκατηγορία προϊόντος:");
+         }
+ 
+-        // Χρήση της νέας μεθόδου για αναζήτηση
+-        List<Product> matchingProducts = userDetermine.searchMatchingProducts(title, category, subcategory);
+-
+-        // Εμφάνιση αποτελεσμάτων
+-        displaySearchResults(matchingProducts);
+-    }
+-    // Εμφάνιση Αποτελεσμάτων Αναζήτησης με Επιλογή Προσθήκης στο Καλάθι
+-    // Εμφάνιση Αποτελεσμάτων Αναζήτησης με Επιλογή Προσθήκης στο Καλάθι
+-    private void displaySearchResults(List<Product> matchingProducts) {
+-        if (matchingProducts.isEmpty()) {
+-            JOptionPane.showMessageDialog(this, "Δεν βρέθηκαν προϊόντα.");
+-            return;
++        // Αν το query δεν είναι κενό, κάνουμε την αναζήτηση με τα δεδομένα που έχουν εισαχθεί
++        if (query != null && !query.trim().isEmpty()) {
++            // Καλούμε την αναζήτηση με τίτλο, κατηγορία και υποκατηγορία
++            List<Product> matchingProducts = userDetermine.searchMatchingProducts(query.trim(), category.trim(), subcategory.trim());
++            if (matchingProducts.isEmpty()) {
++                JOptionPane.showMessageDialog(this, "Δεν βρέθηκαν προϊόντα.");
++            } else {
++                displayProductsWithAddToCartOption(matchingProducts); // Εμφανίζουμε τα αποτελέσματα
++            }
+         }
++    }
+ 
+-        // Δημιουργία πάνελ για τα αποτελέσματα
+-        JPanel resultsPanel = new JPanel();
+-        resultsPanel.setLayout(new BoxLayout(resultsPanel, BoxLayout.Y_AXIS)); // Κατακόρυφη διάταξη
+-
+-        // Στυλ για κάθε προϊόν
+-        for (Product product : matchingProducts) {
+-            JPanel productPanel = new JPanel(); // Ξεχωριστό πάνελ για κάθε προϊόν
+-            productPanel.setLayout(new BoxLayout(productPanel, BoxLayout.Y_AXIS));
+-            productPanel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1)); // Περιγράμματα
++    // Εμφάνιση προϊόντων με επιλογή προσθήκης στο καλάθι
++    private void displayProductsWithAddToCartOption(List<Product> products) {
++        JPanel productPanel = new JPanel();
++        productPanel.setLayout(new BoxLayout(productPanel, BoxLayout.Y_AXIS));
+ 
+-            // Προσθήκη πληροφοριών προϊόντος σε ξεχωριστές γραμμές
+-            JLabel titleLabel = new JLabel("Τίτλος: " + product.getTitle());
+-            JLabel categoryLabel = new JLabel("Κατηγορία: " + product.getCategory());
+-            JLabel subcategoryLabel = new JLabel("Υποκατηγορία: " + product.getSubcategory());
+-            JLabel priceLabel = new JLabel("Τιμή: " + product.getPrice() + "€");
+-            JLabel quantityLabel = new JLabel("Διαθέσιμη Ποσότητα: " + (int) product.getQuantity());
++        for (Product product : products) {
++            JPanel singleProductPanel = new JPanel(new BorderLayout());
++            JTextArea productInfo = new JTextArea(product.toString());
++            productInfo.setEditable(false);
++            singleProductPanel.add(new JScrollPane(productInfo), BorderLayout.CENTER);
+ 
+-            // Κουμπί για προσθήκη στο καλάθι
+             JButton addToCartButton = new JButton("Προσθήκη στο Καλάθι");
+-            addToCartButton.addActionListener(e -> addToCart(product)); // Προσθήκη στο καλάθι
+-
+-            // Προσθήκη στοιχείων στο productPanel
+-            productPanel.add(titleLabel);
+-            productPanel.add(categoryLabel);
+-            productPanel.add(subcategoryLabel);
+-            productPanel.add(priceLabel);
+-            productPanel.add(quantityLabel);
+-            productPanel.add(addToCartButton);
++            addToCartButton.addActionListener(e -> addToCart(product));
++            singleProductPanel.add(addToCartButton, BorderLayout.SOUTH);
+ 
+-            // Κενό μεταξύ των προϊόντων
+-            productPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+-
+-            // Προσθήκη του productPanel στο resultsPanel
+-            resultsPanel.add(productPanel);
++            productPanel.add(singleProductPanel);
++            productPanel.add(Box.createVerticalStrut(10)); // Κενό μεταξύ προϊόντων
+         }
+ 
+-        // Τελικό ScrollPane για την προβολή των προϊόντων
+-        JScrollPane scrollPane = new JScrollPane(resultsPanel);
+-        scrollPane.setPreferredSize(new Dimension(500, 400));
++        JScrollPane scrollPane = new JScrollPane(productPanel);
++        scrollPane.setPreferredSize(new Dimension(500, 300));
+ 
+         JOptionPane.showMessageDialog(this, scrollPane, "Αποτελέσματα Αναζήτησης", JOptionPane.INFORMATION_MESSAGE);
+     }
+ 
+-    // Προσθήκη στο Καλάθι
++    // Προσθήκη προϊόντος στο καλάθι
+     private void addToCart(Product product) {
+-        String quantityStr = JOptionPane.showInputDialog(this, "Εισάγετε την ποσότητα που θέλετε να προσθέσετε:");
++        String quantityStr = JOptionPane.showInputDialog("Εισάγετε ποσότητα για το προϊόν: " + product.getTitle());
+         if (quantityStr != null && !quantityStr.trim().isEmpty()) {
+             try {
+                 double quantity = Double.parseDouble(quantityStr);
+-                if (quantity <= 0 || quantity > product.getQuantity()) {
+-                    JOptionPane.showMessageDialog(this, "Η ποσότητα δεν είναι έγκυρη ή υπερβαίνει τη διαθεσιμότητα.");
++                if (quantity <= 0) {
++                    JOptionPane.showMessageDialog(this, "Η ποσότητα πρέπει να είναι θετική.");
++                } else if (quantity > product.getQuantity()) {
++                    JOptionPane.showMessageDialog(this, "Δεν υπάρχει αρκετό απόθεμα.");
+                 } else {
+-                    cart.put(product, cart.getOrDefault(product, 0.0) + quantity);
+-                    product.setQuantity(product.getQuantity() - quantity); // Μείωση της διαθεσιμότητας
++                    shoppingCart.addProduct(product, quantity);
+                     JOptionPane.showMessageDialog(this, "Το προϊόν προστέθηκε στο καλάθι.");
+                 }
+             } catch (NumberFormatException ex) {
+-                JOptionPane.showMessageDialog(this, "Παρακαλώ εισάγετε έγκυρο αριθμό.");
++                JOptionPane.showMessageDialog(this, "Μη έγκυρη ποσότητα.");
+             }
+         }
+     }
+ 
+-
+-    // Εμφάνιση Καλαθιού
+-    private void displayCart() {
+-        if (cart.isEmpty()) {
+-            JOptionPane.showMessageDialog(this, "Το καλάθι σας είναι άδειο.");
++    // Προβολή καλαθιού
++    private void viewCart() {
++        if (shoppingCart.getCart().isEmpty()) {
++            JOptionPane.showMessageDialog(this, "Το καλάθι είναι άδειο.");
+             return;
+         }
+ 
+-        StringBuilder cartDetails = new StringBuilder("Περιεχόμενα Καλαθιού:\n\n");
+-        for (Map.Entry<Product, Double> entry : cart.entrySet()) {
+-            cartDetails.append(entry.getKey().getTitle())
+-                    .append(" - Ποσότητα: ").append(entry.getValue()).append("\n");
++        JPanel cartPanel = new JPanel();
++        cartPanel.setLayout(new BoxLayout(cartPanel, BoxLayout.Y_AXIS));
++
++        for (Map.Entry<Product, Double> entry : shoppingCart.getCart().entrySet()) {
++            Product product = entry.getKey();
++            double quantity = entry.getValue();
++
++            JTextArea productInfo = new JTextArea("Προϊόν: " + product.getTitle() +
++                    "\nΠοσότητα: " + quantity +
++                    "\nΚόστος: " + (quantity * product.getPrice()) + "€\n");
++            productInfo.setEditable(false);
++
++            JButton deleteButton = new JButton("Διαγραφή");
++            deleteButton.addActionListener(e -> {
++                shoppingCart.deleteProduct(product);
++                JOptionPane.showMessageDialog(this, "Το προϊόν διαγράφηκε από το καλάθι.");
++                viewCart(); // Επαναφόρτωση καλαθιού
++            });
++
++            JButton updateButton = new JButton("Αλλαγή Ποσότητας");
++            updateButton.addActionListener(e -> updateCartQuantity(product));
++
++            JPanel buttonPanel = new JPanel(new FlowLayout());
++            buttonPanel.add(deleteButton);
++            buttonPanel.add(updateButton);
++
++            JPanel singleProductPanel = new JPanel(new BorderLayout());
++            singleProductPanel.add(new JScrollPane(productInfo), BorderLayout.CENTER);
++            singleProductPanel.add(buttonPanel, BorderLayout.SOUTH);
++
++            cartPanel.add(singleProductPanel);
++            cartPanel.add(Box.createVerticalStrut(10));
+         }
+ 
+-        JTextArea textArea = new JTextArea(cartDetails.toString());
+-        textArea.setEditable(false);
++        double totalCost = shoppingCart.calculateTotalCost();
++        JLabel totalCostLabel = new JLabel("Συνολικό Κόστος: " + totalCost + "€");
+ 
+-        JScrollPane scrollPane = new JScrollPane(textArea);
++        JButton checkoutButton = new JButton("Ολοκλήρωση Παραγγελίας");
++        checkoutButton.addActionListener(e -> checkout());
++
++        JPanel bottomPanel = new JPanel(new BorderLayout());
++        bottomPanel.add(totalCostLabel, BorderLayout.WEST);
++        bottomPanel.add(checkoutButton, BorderLayout.EAST);
++
++        cartPanel.add(bottomPanel);
++
++        JScrollPane scrollPane = new JScrollPane(cartPanel);
+         scrollPane.setPreferredSize(new Dimension(500, 300));
+ 
+-        JOptionPane.showMessageDialog(this, scrollPane, "Καλάθι", JOptionPane.INFORMATION_MESSAGE);
++        JOptionPane.showMessageDialog(this, scrollPane, "Το Καλάθι σας", JOptionPane.INFORMATION_MESSAGE);
++    }
++
++    // Ενημέρωση ποσότητας προϊόντος στο καλάθι
++    private void updateCartQuantity(Product product) {
++        String quantityStr = JOptionPane.showInputDialog("Εισάγετε νέα ποσότητα για το προϊόν: " + product.getTitle());
++        if (quantityStr != null && !quantityStr.trim().isEmpty()) {
++            try {
++                double quantity = Double.parseDouble(quantityStr);
++                if (quantity <= 0) {
++                    JOptionPane.showMessageDialog(this, "Η ποσότητα πρέπει να είναι θετική.");
++                } else if (quantity > product.getQuantity()) {
++                    JOptionPane.showMessageDialog(this, "Δεν υπάρχει αρκετό απόθεμα.");
++                } else {
++                    shoppingCart.updateProductQuantity(product, quantity);
++                    JOptionPane.showMessageDialog(this, "Η ποσότητα ενημερώθηκε.");
++                }
++            } catch (NumberFormatException ex) {
++                JOptionPane.showMessageDialog(this, "Μη έγκυρη ποσότητα.");
++            }
++        }
++    }
++
++    // Ολοκλήρωση παραγγελίας
++    private void checkout() {
++        if (shoppingCart.getCart().isEmpty()) {
++            JOptionPane.showMessageDialog(this, "Το καλάθι είναι άδειο.");
++            return;
++        }
++
++        // Επιβεβαίωση παραγγελίας
++        int confirm = JOptionPane.showConfirmDialog(this, "Θέλετε να ολοκληρώσετε την παραγγελία;",
++                "Ολοκλήρωση Παραγγελίας", JOptionPane.YES_NO_OPTION);
++
++        if (confirm == JOptionPane.YES_OPTION) {
++            shoppingCart.checkout();  // Εκκαθάριση καλαθιού και ενημέρωση προϊόντων
++            JOptionPane.showMessageDialog(this, "Η παραγγελία ολοκληρώθηκε.");
++        }
++    }
++
++    // Προβολή ιστορικού παραγγελιών
++    private void viewOrderHistory() {
++        JOptionPane.showMessageDialog(this, "Λειτουργία προβολής ιστορικού παραγγελιών δεν υλοποιήθηκε ακόμα.");
++        // Εδώ μπορείς να εμφανίσεις παραγγελίες από το ShoppingCart αν κρατάς ιστορικό.
+     }
+ }
+\ No newline at end of file
+Index: src/api/ShoppingCart.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>//ΕΤΟΙΜΑ ΤΑ ΣΧΟΛΙΑ ΓΙΑΖ\r\npackage api;\r\n\r\nimport java.time.LocalDateTime; // Χρησιμοποιούμε αυτή τη βιβλιοθήκη για να μπορεί ο πελάτης να δει την\r\n                                // ημερομηνία παραγγελίας απο το OrderHistory\r\nimport java.util.ArrayList;\r\nimport java.util.HashMap;\r\nimport java.util.List;\r\nimport java.util.Map;\r\n\r\npublic class ShoppingCart\r\n{\r\n    private final Map<Product, Double> cart;\r\n    private LocalDateTime orderDate;\r\n\r\n    public Map<Product, Double> getCart() { //getter\r\n        return cart;\r\n    }\r\n\r\n    public void addProduct(Product product, double quantity) { //Χρειαζεται για καποιες απο τις αλλες κλασεις\r\n        if (quantity <= 0) {\r\n            System.out.println(\"Invalid quantity.\");\r\n            return;\r\n\r\n        }//ενημερωνει την ποσοτητα του προιοντος\r\n        cart.put(product, cart.getOrDefault(product, 0.0) + quantity);\r\n        System.out.println(\"Added \" + quantity + \" units of \" + product.getTitle() + \" to the cart.\");\r\n        calculateTotalCost();\r\n\r\n    }\r\n    public ShoppingCart() //κατασκευαστης\r\n    {\r\n        cart = new HashMap<>();\r\n    }\r\n\r\n    void deleteProduct(Product product){\r\n        cart.remove(product);\r\n    }\r\n//Ενημερωνει την ποσοτητα του προιοντος που προστιθεται στο καλαθι\r\n    public void updateProductQuantity(Product product, double quantity) {\r\n        if (cart.containsKey(product)) {\r\n            // Ελέγχει τη διαθεσιμότητα του προϊόντος στην καθορισμένη ποσότητα\r\n            //if (product.isAvailable(quantity)) {\r\n                double currentQuantity = cart.get(product);\r\n                double difference = quantity - currentQuantity;\r\n                // Αν χρειάζεται, καλεί τη μέθοδο reduceQuantity από το προϊόν για να ενημερώσει την ποσότητα στον κατάλογο\r\n                product.reduceQuantity(difference);\r\n                cart.put(product, quantity);\r\n\r\n        } else {\r\n            throw new IllegalArgumentException(\"Δεν βρέθηκε το προιόν\");\r\n        }\r\n    }\r\n\r\n    public LocalDateTime getOrderDate() {\r\n        return orderDate;\r\n    } //επιστρεφει την ημερομηνια που πραγματοποιειται η παραγγελια\r\n   public double calculateTotalCost() //υπολογιζει το συνολικο κοστος της παραγγελιας\r\n   {\r\n        double sum = 0.0;\r\n        for(Map.Entry<Product, Double> entry : cart.entrySet()){\r\n            sum += entry.getKey().getPrice()*entry.getValue();\r\n        }\r\n        return sum;\r\n    }\r\n\r\n   public List<String> Information() //μας δινει πληροφοριες για το προιον(ονομα,ποσοτητα,κοστος)\r\n   {\r\n       List<String> details = new ArrayList<>();\r\n       for (Map.Entry<Product, Double> entry : cart.entrySet()) {\r\n           Product product = entry.getKey();\r\n           double quantity = entry.getValue();\r\n           double cost = product.getPrice() * quantity;\r\n\r\n           // Format the information for this product\r\n           String detail = \"Προιόν: \" + product.getTitle() + \", Ποσότητα: \" + quantity + \", Κόστος: \" + cost + \" €\";\r\n           details.add(detail);\r\n       }\r\n       return details;\r\n   }\r\n    public void checkout() {\r\n        if (cart.isEmpty()) {\r\n            System.out.println(\"Το καλάθι είναι άδειο. Δεν μπορεί να γίνει παραγγελία.\");\r\n            return;\r\n        }\r\n\r\n        // Μείωση αποθεμάτων προϊόντων\r\n        for (Map.Entry<Product, Double> entry : cart.entrySet()) {\r\n            Product product = entry.getKey();\r\n            double quantity = entry.getValue();\r\n            product.reduceQuantity(quantity); // Ενημέρωση αποθέματος\r\n        }\r\n\r\n        // Ενημέρωση ημερομηνίας παραγγελίας\r\n        orderDate = LocalDateTime.now();\r\n        System.out.println(\"Η παραγγελία ολοκληρώθηκε. Ημερομηνία: \" + orderDate);\r\n\r\n        // Εκκαθάριση καλαθιού μετά την παραγγελία\r\n        cart.clear();\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/api/ShoppingCart.java b/src/api/ShoppingCart.java
+--- a/src/api/ShoppingCart.java	(revision ead63645041b9dd36c6c3049579597eb9f8d0d33)
++++ b/src/api/ShoppingCart.java	(date 1734288786748)
+@@ -33,7 +33,7 @@
+         cart = new HashMap<>();
+     }
+ 
+-    void deleteProduct(Product product){
++    public void deleteProduct(Product product){
+         cart.remove(product);
+     }
+ //Ενημερωνει την ποσοτητα του προιοντος που προστιθεται στο καλαθι
+Index: src/api/UserDetermine.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package api;\r\n\r\nimport java.io.*;\r\nimport java.util.ArrayList;\r\nimport java.util.HashMap;\r\nimport java.util.List;\r\nimport java.util.Map;\r\n\r\npublic class UserDetermine {\r\n    private static Map<String, User> users; // Χάρτης για αποθήκευση χρηστών\r\n    private User loggedInUser;        // Ο χρήστης που είναι συνδεδεμένος\r\n    private List<Product> products;   // Λίστα προϊόντων\r\n    private final List<String> reservedUsernames = List.of(\"admin1\", \"admin2\", \"user1\", \"user2\"); // Προκαθορισμένα usernames\r\n\r\n    // Κατασκευαστής\r\n    public UserDetermine() {\r\n        users = new HashMap<>();  // Δημιουργία νέου HashMap\r\n        loggedInUser = null;\r\n        products = new ArrayList<>();  // Αρχικοποίηση της λίστας προϊόντων\r\n\r\n        // Φόρτωση χρηστών και προϊόντων\r\n        loadUsersFromFile(\"users.txt\");\r\n        loadProductsFromFile();\r\n    }\r\n    public List<Product> searchMatchingProducts(String title, String category, String subcategory) {\r\n        List<Product> matchingProducts = new ArrayList<>();\r\n\r\n        for (Product product : products) {\r\n            boolean matches = true;\r\n\r\n            if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {\r\n                matches = false;\r\n            }\r\n            if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {\r\n                matches = false;\r\n            }\r\n            if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {\r\n                matches = false;\r\n            }\r\n\r\n            if (matches) {\r\n                matchingProducts.add(product);\r\n            }\r\n        }\r\n\r\n        return matchingProducts;\r\n    }\r\n\r\n    // Μέθοδος για την αποθήκευση χρηστών στο αρχείο\r\n    public void saveUsersToFile(String filePath) {\r\n        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {\r\n            for (User user : users.values()) {\r\n                writer.write(user.getUserName() + \",\" + user.getPassword() + \",\" + user.getRole() + \"\\n\");\r\n            }\r\n            System.out.println(\"Users saved successfully to \" + filePath);\r\n        } catch (IOException e) {\r\n            System.out.println(\"Error saving users: \" + e.getMessage());\r\n        }\r\n    }\r\n\r\n    // Μέθοδος για τη φόρτωση χρηστών από το αρχείο\r\n    public void loadUsersFromFile(String filePath) {\r\n        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {\r\n            String line;\r\n            while ((line = reader.readLine()) != null) {\r\n                line = line.trim();\r\n                if (line.isEmpty()) continue; // Παράβλεψη κενών γραμμών\r\n\r\n                String[] parts = line.split(\",\");\r\n                if (parts.length != 3) {\r\n                    System.out.println(\"Invalid user entry: \" + line);\r\n                    continue;\r\n                }\r\n\r\n                String username = parts[0];\r\n                String password = parts[1];\r\n                String role = parts[2];\r\n                users.put(username, new User(username, password, role));\r\n            }\r\n            System.out.println(\"Users loaded successfully from \" + filePath);\r\n        } catch (IOException e) {\r\n            System.out.println(\"Error loading users: \" + e.getMessage());\r\n        }\r\n    }\r\n\r\n    // Μέθοδος Login\r\n    public User login(String username, String password) {\r\n        User user = users.get(username);\r\n        if (user != null && user.validateCredentials(password)) {\r\n            loggedInUser = user;\r\n            return loggedInUser;\r\n        }\r\n        return null;  // Επιστρέφει null αν ο χρήστης ή ο κωδικός είναι λάθος\r\n    }\r\n\r\n    // Μέθοδος Logout\r\n    public void logout() {\r\n        if (loggedInUser != null) {\r\n            loggedInUser = null;\r\n            System.out.println(\"User logged out.\");\r\n        }\r\n    }\r\n\r\n    // Μέθοδος Εγγραφής Πελάτη\r\n    public boolean registerCustomer(String firstName, String lastName, String username, String password) {\r\n        if (users.containsKey(username)) {\r\n            return false;  // Αν το username υπάρχει ήδη, επιστρέφει false\r\n        }\r\n\r\n        // Δημιουργία νέου χρήστη\r\n        User newUser = new User(username, password, \"Customer\");\r\n        newUser.setFirstName(firstName);\r\n        newUser.setLastName(lastName);\r\n\r\n        users.put(username, newUser);\r\n        saveUsersToFile(\"users.txt\");  // Αποθήκευση των χρηστών στο αρχείο\r\n\r\n        return true;  // Επιστρέφει true αν η εγγραφή ήταν επιτυχής\r\n    }\r\n\r\n    // Επιστρέφει τον συνδεδεμένο χρήστη\r\n    public User getLoggedInUser() {\r\n        return loggedInUser;\r\n    }\r\n\r\n    // Φόρτωση προϊόντων\r\n    private void loadProductsFromFile() {\r\n        try {\r\n            this.products = ProductLoader.loadProducts(\"products.txt\");\r\n        } catch (IOException e) {\r\n            System.out.println(\"Σφάλμα κατά τη φόρτωση προϊόντων: \" + e.getMessage());\r\n        }\r\n    }\r\n\r\n    // Αποθήκευση προϊόντων\r\n    public void saveProductsToFile() {\r\n        try (BufferedWriter writer = new BufferedWriter(new FileWriter(\"src/products.txt\"))) {  // Ανοίγουμε το αρχείο για εγγραφή\r\n            for (Product product : products) {\r\n                // Αποθηκεύουμε τα προϊόντα με την νέα μορφή\r\n                writer.write(\"Τίτλος: \" + product.getTitle() + \"\\n\");\r\n                writer.write(\"Περιγραφή: \" + product.getDescription() + \"\\n\");\r\n                writer.write(\"Κατηγορία: \" + product.getCategory() + \"\\n\");\r\n                writer.write(\"Υποκατηγορία: \" + product.getSubcategory() + \"\\n\");\r\n                writer.write(\"Τιμή: \" + product.getPrice() + \"€\\n\");\r\n                writer.write(\"Ποσότητα: \" + (int) product.getQuantity() + \"kg\\n\\n\");  // Ποσότητα ως int\r\n            }\r\n            System.out.println(\"Products saved successfully.\");\r\n        } catch (IOException e) {\r\n            System.out.println(\"Error saving products: \" + e.getMessage());\r\n        }\r\n    }\r\n\r\n    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία\r\n    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία\r\n    public String searchProducts(String title, String category, String subcategory) {\r\n        StringBuilder result = new StringBuilder();\r\n\r\n        // Αν δεν έχει οριστεί τίτλος ή κατηγορία, επιστρέφουμε όλα τα προϊόντα\r\n        if ((title == null || title.isEmpty()) && (category == null || category.isEmpty()) && (subcategory == null || subcategory.isEmpty())) {\r\n            for (Product product : products) {\r\n                result.append(\"Title: \").append(product.getTitle())\r\n                        .append(\"\\nCategory: \").append(product.getCategory())\r\n                        .append(\"\\nSubcategory: \").append(product.getSubcategory())\r\n                        .append(\"\\nPrice: \").append(product.getPrice())\r\n                        .append(\"€\\nQuantity: \").append((int) product.getQuantity()) // Εμφάνιση ποσότητας ως int\r\n                        .append(\"\\n\\n\");\r\n            }\r\n        } else {\r\n            // Αν υπάρχει τίτλος ή κατηγορία ή υποκατηγορία, κάνουμε την αναζήτηση\r\n            for (Product product : products) {\r\n                boolean matches = true;\r\n\r\n                if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {\r\n                    matches = false;\r\n                }\r\n\r\n                if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {\r\n                    matches = false;\r\n                }\r\n\r\n                if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {\r\n                    matches = false;\r\n                }\r\n\r\n                if (matches) {\r\n                    result.append(\"Title: \").append(product.getTitle())\r\n                            .append(\"\\nCategory: \").append(product.getCategory())\r\n                            .append(\"\\nSubcategory: \").append(product.getSubcategory())\r\n                            .append(\"\\nPrice: \").append(product.getPrice())\r\n                            .append(\"€\\nQuantity: \").append((int) product.getQuantity()) // Εμφάνιση ποσότητας ως int\r\n                            .append(\"\\n\\n\");\r\n                }\r\n            }\r\n        }\r\n\r\n        // Αν δεν βρέθηκαν προϊόντα, επιστρέφουμε το κατάλληλο μήνυμα\r\n        if (result.length() == 0) {\r\n            result.append(\"Δεν βρέθηκαν προϊόντα με τα δοσμένα κριτήρια.\");\r\n        }\r\n\r\n        return result.toString();\r\n    }\r\n    // Επιστροφή λίστας προϊόντων με βάση μερικό τίτλο\r\n    public List<Product> findProductsByPartialTitle(String partialTitle) {\r\n        List<Product> matchingProducts = new ArrayList<>();\r\n        for (Product product : products) {\r\n            if (product.getTitle().toLowerCase().contains(partialTitle.toLowerCase())) {\r\n                matchingProducts.add(product);\r\n            }\r\n        }\r\n        return matchingProducts;\r\n    }\r\n\r\n    // Προσθήκη προϊόντος\r\n    public void addProduct(Product product) {\r\n        products.add(product);\r\n        saveProductsToFile();\r\n    }\r\n\r\n    // Ενημέρωση προϊόντος\r\n    public void editProduct(Product product, String title, String description, double price, double quantity) {\r\n        // Ανανεώνουμε τα πεδία του προϊόντος\r\n        product.setTitle(title);\r\n        product.setDescription(description);\r\n        product.setPrice(price);\r\n        product.setQuantity(quantity);\r\n\r\n        // Επανεγγραφή των προϊόντων στο αρχείο μετά την επεξεργασία\r\n        saveProductsToFile();\r\n    }\r\n\r\n    // Επιστροφή λίστας προϊόντων\r\n    public List<Product> getProducts() {\r\n        return products;\r\n    }\r\n\r\n    // Βοηθητική μέθοδος για τη μορφοποίηση ενός προϊόντος σε String\r\n    private String formatProduct(Product product) {\r\n        return \"Title: \" + product.getTitle() +\r\n                \"\\nCategory: \" + product.getCategory() +\r\n                \"\\nSubcategory: \" + product.getSubcategory() +\r\n                \"\\nPrice: \" + product.getPrice() +\r\n                \"€\\nQuantity: \" + (int) product.getQuantity() +\r\n                \"\\n\\n\";\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/api/UserDetermine.java b/src/api/UserDetermine.java
+--- a/src/api/UserDetermine.java	(revision ead63645041b9dd36c6c3049579597eb9f8d0d33)
++++ b/src/api/UserDetermine.java	(date 1734288997669)
+@@ -23,27 +23,36 @@
+         loadProductsFromFile();
+     }
+     public List<Product> searchMatchingProducts(String title, String category, String subcategory) {
+-        List<Product> matchingProducts = new ArrayList<>();
++        List<Product> result = new ArrayList<>();
+ 
+-        for (Product product : products) {
+-            boolean matches = true;
+-
+-            if (title != null && !title.isEmpty() && !product.getTitle().toLowerCase().contains(title.toLowerCase())) {
+-                matches = false;
+-            }
+-            if (category != null && !category.isEmpty() && !product.getCategory().equalsIgnoreCase(category)) {
+-                matches = false;
++        // Αν η αναζήτηση περιλαμβάνει τίτλο
++        if (title != null && !title.isEmpty()) {
++            for (Product product : products) {
++                if (product.getTitle().toLowerCase().contains(title.toLowerCase())) {
++                    result.add(product);
++                }
++            }
++        }
++
++        // Αν η αναζήτηση περιλαμβάνει κατηγορία
++        if (category != null && !category.isEmpty()) {
++            for (Product product : products) {
++                if (product.getCategory().toLowerCase().contains(category.toLowerCase())) {
++                    result.add(product);
++                }
+             }
+-            if (subcategory != null && !subcategory.isEmpty() && !product.getSubcategory().equalsIgnoreCase(subcategory)) {
+-                matches = false;
+-            }
++        }
+ 
+-            if (matches) {
+-                matchingProducts.add(product);
++        // Αν η αναζήτηση περιλαμβάνει υποκατηγορία
++        if (subcategory != null && !subcategory.isEmpty()) {
++            for (Product product : products) {
++                if (product.getSubcategory().toLowerCase().contains(subcategory.toLowerCase())) {
++                    result.add(product);
++                }
+             }
+         }
+ 
+-        return matchingProducts;
++        return result;
+     }
+ 
+     // Μέθοδος για την αποθήκευση χρηστών στο αρχείο
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"4962100c-d0a3-448f-8930-2e998309a824\" name=\"Changes\" comment=\"etoimo aggele\">\r\n      <change beforePath=\"$PROJECT_DIR$/src/api/User.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/api/User.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/api/UserDetermine.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/api/UserDetermine.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/gui/AdminGUI.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/gui/AdminGUI.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/gui/LoginFrame.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/gui/LoginFrame.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/gui/MainFrame.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/gui/MainFrame.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/gui/RegisterFrame.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/gui/RegisterFrame.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/gui/SearchFrame.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/gui/SearchFrame.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/products.txt\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/products.txt\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/users.txt\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/users.txt\" afterDir=\"false\" />\r\n    </list>\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"FileTemplateManagerImpl\">\r\n    <option name=\"RECENT_TEMPLATES\">\r\n      <list>\r\n        <option value=\"JUnit4 Test Class\" />\r\n        <option value=\"Class\" />\r\n      </list>\r\n    </option>\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"MarkdownSettingsMigration\">\r\n    <option name=\"stateVersion\" value=\"1\" />\r\n  </component>\r\n  <component name=\"ProjectId\" id=\"2XVC4ip36KyWLXXhPKCRj0t46sa\" />\r\n  <component name=\"ProjectLevelVcsManager\">\r\n    <ConfirmationsSetting value=\"2\" id=\"Add\" />\r\n  </component>\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\">{\r\n  &quot;keyToString&quot;: {\r\n    &quot;Downloaded.Files.Path.Enabled&quot;: &quot;true&quot;,\r\n    &quot;Repository.Attach.Annotations&quot;: &quot;false&quot;,\r\n    &quot;Repository.Attach.JavaDocs&quot;: &quot;false&quot;,\r\n    &quot;Repository.Attach.Sources&quot;: &quot;false&quot;,\r\n    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,\r\n    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,\r\n    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit4&quot;,\r\n    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit4&quot;: &quot;&quot;,\r\n    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;\r\n  }\r\n}</component>\r\n  <component name=\"RecentsManager\">\r\n    <key name=\"CreateClassDialog.RecentsKey\">\r\n      <recent name=\"gui\" />\r\n    </key>\r\n    <key name=\"CreateTestDialog.Recents.Supers\">\r\n      <recent name=\"\" />\r\n    </key>\r\n    <key name=\"MoveFile.RECENT_KEYS\">\r\n      <recent name=\"C:\\Users\\kosta\\IdeaProjects\\mymarket-4556-4568\\src\" />\r\n      <recent name=\"C:\\Users\\kosta\\IdeaProjects\\mymarket-4556-4568\\src\\api\" />\r\n    </key>\r\n    <key name=\"CreateTestDialog.RecentsKey\">\r\n      <recent name=\"api\" />\r\n      <recent name=\"\" />\r\n    </key>\r\n  </component>\r\n  <component name=\"RunManager\" selected=\"Application.MainFrame\">\r\n    <configuration name=\"LoginForm\" type=\"Application\" factoryName=\"Application\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"gui.LoginForm\" />\r\n      <module name=\"MyMarket\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"gui.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"Main\" type=\"Application\" factoryName=\"Application\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"Main\" />\r\n      <module name=\"MyMarket\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"MainFrame\" type=\"Application\" factoryName=\"Application\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"gui.MainFrame\" />\r\n      <module name=\"MyMarket\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"gui.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"ProductTest\" type=\"JUnit\" factoryName=\"JUnit\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <module name=\"MyMarket\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"api.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <option name=\"PACKAGE_NAME\" value=\"api\" />\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"api.ProductTest\" />\r\n      <option name=\"TEST_OBJECT\" value=\"class\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration name=\"TestTODELETE\" type=\"JUnit\" factoryName=\"JUnit\" temporary=\"true\" nameIsGenerated=\"true\">\r\n      <module name=\"MyMarket\" />\r\n      <extension name=\"coverage\">\r\n        <pattern>\r\n          <option name=\"PATTERN\" value=\"api.*\" />\r\n          <option name=\"ENABLED\" value=\"true\" />\r\n        </pattern>\r\n      </extension>\r\n      <option name=\"PACKAGE_NAME\" value=\"api\" />\r\n      <option name=\"MAIN_CLASS_NAME\" value=\"api.TestTODELETE\" />\r\n      <option name=\"TEST_OBJECT\" value=\"class\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <recent_temporary>\r\n      <list>\r\n        <item itemvalue=\"Application.MainFrame\" />\r\n        <item itemvalue=\"Application.Main\" />\r\n        <item itemvalue=\"Application.LoginForm\" />\r\n        <item itemvalue=\"JUnit.ProductTest\" />\r\n        <item itemvalue=\"JUnit.TestTODELETE\" />\r\n      </list>\r\n    </recent_temporary>\r\n  </component>\r\n  <component name=\"SpellCheckerSettings\" RuntimeDictionaries=\"0\" Folders=\"0\" CustomDictionaries=\"0\" DefaultDictionary=\"application-level\" UseSingleDictionary=\"true\" transferred=\"true\" />\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"4962100c-d0a3-448f-8930-2e998309a824\" name=\"Changes\" comment=\"\" />\r\n      <created>1698704670560</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1698704670560</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00001\" summary=\"ελα ετοιμο\">\r\n      <created>1732034534932</created>\r\n      <option name=\"number\" value=\"00001\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732034534932</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00002\" summary=\"ola entaksei\">\r\n      <created>1732037730904</created>\r\n      <option name=\"number\" value=\"00002\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00002\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732037730904</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00003\" summary=\"ola entaksei\">\r\n      <created>1732042084446</created>\r\n      <option name=\"number\" value=\"00003\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00003\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732042084446</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00004\" summary=\"ola entaksei\">\r\n      <created>1732640136766</created>\r\n      <option name=\"number\" value=\"00004\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00004\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732640136766</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00005\" summary=\"etoimo aggele\">\r\n      <created>1732804570225</created>\r\n      <option name=\"number\" value=\"00005\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00005\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1732804570225</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00006\" summary=\"etoimo aggele\">\r\n      <created>1733472541144</created>\r\n      <option name=\"number\" value=\"00006\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00006\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1733472541144</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00007\" summary=\"etoimo aggele\">\r\n      <created>1733472947453</created>\r\n      <option name=\"number\" value=\"00007\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00007\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1733472947453</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00008\" summary=\"etoimo aggele\">\r\n      <created>1733844931389</created>\r\n      <option name=\"number\" value=\"00008\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00008\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1733844931389</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00009\" summary=\"etoimo aggele\">\r\n      <created>1733854888790</created>\r\n      <option name=\"number\" value=\"00009\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00009\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1733854888790</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00010\" summary=\"etoimo aggele\">\r\n      <created>1734011925370</created>\r\n      <option name=\"number\" value=\"00010\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00010\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1734011925370</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00011\" summary=\"etoimo aggele\">\r\n      <created>1734015622336</created>\r\n      <option name=\"number\" value=\"00011\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00011\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1734015622336</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00012\" summary=\"etoimo aggele\">\r\n      <created>1734026344477</created>\r\n      <option name=\"number\" value=\"00012\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00012\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1734026344477</updated>\r\n    </task>\r\n    <task id=\"LOCAL-00013\" summary=\"etoimo aggele\">\r\n      <created>1734137774597</created>\r\n      <option name=\"number\" value=\"00013\" />\r\n      <option name=\"presentableId\" value=\"LOCAL-00013\" />\r\n      <option name=\"project\" value=\"LOCAL\" />\r\n      <updated>1734137774597</updated>\r\n    </task>\r\n    <option name=\"localTasksCounter\" value=\"14\" />\r\n    <servers />\r\n  </component>\r\n  <component name=\"Vcs.Log.Tabs.Properties\">\r\n    <option name=\"TAB_STATES\">\r\n      <map>\r\n        <entry key=\"MAIN\">\r\n          <value>\r\n            <State />\r\n          </value>\r\n        </entry>\r\n      </map>\r\n    </option>\r\n  </component>\r\n  <component name=\"VcsManagerConfiguration\">\r\n    <MESSAGE value=\"ελα ετοιμο\" />\r\n    <MESSAGE value=\"ola entaksei\" />\r\n    <MESSAGE value=\"etoimo aggele\" />\r\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"etoimo aggele\" />\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision ead63645041b9dd36c6c3049579597eb9f8d0d33)
++++ b/.idea/workspace.xml	(date 1734289172734)
+@@ -5,15 +5,10 @@
+   </component>
+   <component name="ChangeListManager">
+     <list default="true" id="4962100c-d0a3-448f-8930-2e998309a824" name="Changes" comment="etoimo aggele">
+-      <change beforePath="$PROJECT_DIR$/src/api/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/User.java" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/src/api/ShoppingCart.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/ShoppingCart.java" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/src/api/UserDetermine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/UserDetermine.java" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/gui/AdminGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/AdminGUI.java" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/gui/LoginFrame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/LoginFrame.java" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/gui/MainFrame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/MainFrame.java" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/gui/RegisterFrame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/RegisterFrame.java" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/gui/SearchFrame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/SearchFrame.java" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/products.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/products.txt" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/users.txt" beforeDir="false" afterPath="$PROJECT_DIR$/users.txt" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/src/gui/CustomerGUI.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/CustomerGUI.java" afterDir="false" />
+     </list>
+     <option name="SHOW_DIALOG" value="false" />
+     <option name="HIGHLIGHT_CONFLICTS" value="true" />
+@@ -245,7 +240,14 @@
+       <option name="project" value="LOCAL" />
+       <updated>1734137774597</updated>
+     </task>
+-    <option name="localTasksCounter" value="14" />
++    <task id="LOCAL-00014" summary="etoimo aggele">
++      <created>1734288412657</created>
++      <option name="number" value="00014" />
++      <option name="presentableId" value="LOCAL-00014" />
++      <option name="project" value="LOCAL" />
++      <updated>1734288412657</updated>
++    </task>
++    <option name="localTasksCounter" value="15" />
+     <servers />
+   </component>
+   <component name="Vcs.Log.Tabs.Properties">

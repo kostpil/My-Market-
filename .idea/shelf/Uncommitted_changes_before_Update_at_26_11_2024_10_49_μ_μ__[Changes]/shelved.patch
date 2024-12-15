@@ -1,0 +1,46 @@
+Index: src/OrderHistory.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>public class OrderHistory {\r\n}\r\n
+===================================================================
+diff --git a/src/OrderHistory.java b/src/OrderHistory.java
+--- a/src/OrderHistory.java	
++++ b/src/OrderHistory.java	
+@@ -1,2 +1,37 @@
++package api;
++
++import java.util.ArrayList;
++import java.util.List;
+ public class OrderHistory {
++
++
++private List<ShoppingCart> orders;
++private String date;
++
++public OrderHistory(String date)
++{
++    orders=new ArrayList<>();
++    this.date=date;
++}
++
++public void setDate(String date)
++{
++    this.date=date;
++}
++public String getDate()
++{
++    return date;
++}
++
++    public void addOrder(ShoppingCart cart) {
++        orders.add(cart);
++    }
++
++
++
++
++
++
++
++
+ }
