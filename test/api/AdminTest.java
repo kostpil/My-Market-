@@ -18,19 +18,19 @@ class AdminTest {
     @BeforeEach
     void setUp() {
         productMap = new HashMap<>();
-        admin = new Admin("admin", "password123", "Administrator", productMap);
+        admin = new Admin("admin123", "password123", "Admin", productMap);
 
         // Προσθήκη προϊόντων για δοκιμές
-        Product product1 = new Product("Milk", "Fresh Milk", "Προϊόντα ψυγείου", "Γάλα", 1.5, 20);
-        Product product2 = new Product("Cheese", "Feta Cheese", "Προϊόντα ψυγείου", "Τυριά", 4.0, 15);
+        Product product1 = new Product("Γάλα", "Φρέσκο γάλα", "Προϊόντα ψυγείου", "Γάλα", 1.5, 20);
+        Product product2 = new Product("Τυρί", "Τυρί φέτα", "Προϊόντα ψυγείου", "Τυριά", 4.0, 15);
 
         productMap.putIfAbsent("Προϊόντα ψυγείου", new ArrayList<>(Arrays.asList(product1, product2)));
     }
 
     @Test
     void testEnterProduct() {
-        Product newProduct = new Product("Yogurt", "Greek Yogurt", "Προϊόντα ψυγείου", "Γιαούρτια", 2.0, 30);
-        admin.EnterProduct();
+        Product newProduct = new Product("Γιαούρτι", "Κατσικίσιο γιαούρτι", "Προϊόντα ψυγείου", "Γιαούρτια", 2.0, 30);
+        admin.EnterProduct(newProduct);
 
         // Ελέγχουμε ότι το προϊόν προστέθηκε στην κατηγορία
         assertTrue(productMap.containsKey("Προϊόντα ψυγείου"));
@@ -39,8 +39,8 @@ class AdminTest {
 
     @Test
     void testEditProduct() {
-        Product updatedProduct = new Product("Milk", "Fresh Milk Updated", "Προϊόντα ψυγείου", "Γάλα", 1.8, 25);
-        admin.EditProduct("Προϊόντα ψυγείου", "Milk", updatedProduct);
+        Product updatedProduct = new Product("Γάλα", "Φρέσκο γάλα Updated", "Προϊόντα ψυγείου", "Γάλα", 1.8, 25);
+        admin.EditProduct("Προϊόντα ψυγείου", "Γάλα", updatedProduct);
 
         List<Product> products = productMap.get("Προϊόντα ψυγείου");
         assertNotNull(products);
@@ -48,25 +48,28 @@ class AdminTest {
     }
 
     @Test
-    void testSearchProduct() {
-        List<Product> results = admin.searchProduct("Milk");
+    void testSearchProducts() {
+        Product newProduct = new Product("Γιαούρτι", "Κατσικίσιο γιαούρτι", "Προϊόντα ψυγείου", "Γιαούρτια", 2.0, 30);
+        admin.EnterProduct(newProduct);
+        List<Product> results = admin.searchProducts("Γιαούρτι", "Προϊόντα ψυγείου");
 
         // Ελέγχουμε ότι επέστρεψε το σωστό προϊόν
         assertEquals(1, results.size());
-        assertEquals("Milk", results.get(0).getTitle());
+        assertEquals("Γιαούρτι", results.get(0).getTitle());
+        assertEquals("Προϊόντα ψυγείου", results.get(0).getCategory());
     }
 
     @Test
     void testOutOfStockProducts() {
         // Προσθήκη προϊόντος χωρίς απόθεμα
-        Product outOfStockProduct = new Product("Apple", "Red Apple", "Φρέσκα τρόφιμα", "Φρούτα", 0.5, 0);
+        Product outOfStockProduct = new Product("Μήλο", "Κόκκινο", "Φρέσκα τρόφιμα", "Φρούτα", 0.5, 0);
         productMap.putIfAbsent("Φρέσκα τρόφιμα", new ArrayList<>(Collections.singletonList(outOfStockProduct)));
 
         List<Product> outOfStock = admin.OutOfStockProducts();
 
         // Ελέγχουμε ότι επέστρεψε το προϊόν χωρίς απόθεμα
         assertEquals(1, outOfStock.size());
-        assertEquals("Apple", outOfStock.get(0).getTitle());
+        assertEquals("Μήλο", outOfStock.get(0).getTitle());
     }
 
     @Test
@@ -89,7 +92,7 @@ class AdminTest {
         orderHistory.addOrder(cart2);
 
         // Δημιουργία Admin με άδειο product map
-        Admin admin = new Admin("admin", "admin", "Admin", new HashMap<>());
+        Admin admin = new Admin("admin", "password", "Admin", new HashMap<>());
 
         // Υπολογισμός πιο δημοφιλών προϊόντων
         Map<Product, Integer> mostOrdered = admin.MostOrderedProducts(OrderHistory.getOrders());

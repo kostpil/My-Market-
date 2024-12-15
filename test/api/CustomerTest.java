@@ -27,12 +27,12 @@ public class CustomerTest {
 
     @Test
     public void testSearchProduct() {
-        List<Product> results = customer.SearchProduct("Μήλα");
+        List<Product> results = customer.searchProducts("Μήλα", "Φρούτα");
 
         // Έλεγχοι
         assertEquals(1, results.size(), "Πρέπει να βρεθεί ένα προϊόν με τίτλο 'Μήλα'.");
         assertEquals("Μήλα", results.get(0).getTitle(), "Ο τίτλος του προϊόντος πρέπει να είναι 'Μήλα'.");
-    }
+    }//ΞΑΝΑΔΕΣ
 
     @Test
     public void testAddToCart() {

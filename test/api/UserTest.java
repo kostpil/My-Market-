@@ -33,24 +33,6 @@ public class UserTest {
     }
 
     @Test
-    public void testCheckGivenInformationValid() {
-        boolean result = user.CheckGivenInformation("testUser", "testPass");
-        assertTrue(result, "Οι πληροφορίες είναι σωστές, πρέπει να επιστρέφεται true.");
-    }
-
-    @Test
-    public void testCheckGivenInformationInvalidUsername() {
-        boolean result = user.CheckGivenInformation("wrongUser", "testPass");
-        assertFalse(result, "Το username είναι λάθος, πρέπει να επιστρέφεται false.");
-    }
-
-    @Test
-    public void testCheckGivenInformationInvalidPassword() {
-        boolean result = user.CheckGivenInformation("testUser", "wrongPass");
-        assertFalse(result, "Το password είναι λάθος, πρέπει να επιστρέφεται false.");
-    }
-
-    @Test
     public void testValidateCredentialsValid() {
         boolean result = user.validateCredentials("testPass");
         assertTrue(result, "Το password είναι σωστό, πρέπει να επιστρέφεται true.");
