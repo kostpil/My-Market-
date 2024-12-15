@@ -78,9 +78,24 @@ public class ShoppingCart
        }
        return details;
    }
-    public void checkout() { //ολοκληρωνει την παραγγελια
+    public void checkout() {
         if (cart.isEmpty()) {
-            System.out.println("The cart is empty, cannot checkout.");
+            System.out.println("Το καλάθι είναι άδειο. Δεν μπορεί να γίνει παραγγελία.");
+            return;
+        }
 
-        }}
+        // Μείωση αποθεμάτων προϊόντων
+        for (Map.Entry<Product, Double> entry : cart.entrySet()) {
+            Product product = entry.getKey();
+            double quantity = entry.getValue();
+            product.reduceQuantity(quantity); // Ενημέρωση αποθέματος
+        }
+
+        // Ενημέρωση ημερομηνίας παραγγελίας
+        orderDate = LocalDateTime.now();
+        System.out.println("Η παραγγελία ολοκληρώθηκε. Ημερομηνία: " + orderDate);
+
+        // Εκκαθάριση καλαθιού μετά την παραγγελία
+        cart.clear();
+    }
 }

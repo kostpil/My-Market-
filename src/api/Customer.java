@@ -77,11 +77,16 @@ public class Customer extends User { //Κληρονομει την κλαση Us
       cart.deleteProduct(product);
    }
 
-   public void checkout()
-   {
+   public void checkout() {
+      // Ολοκληρώνουμε την παραγγελία στο καλάθι
       cart.checkout();
-      orderHistory.addOrder(cart); // Αποθηκεύει το καλάθι στο ιστορικό
-      this.cart = new ShoppingCart(); // Δημιουργεί καινούριο καλάθι μόλις γίνει το checkout
+
+      // Προσθήκη της παραγγελίας στο ιστορικό
+      orderHistory.addOrder(cart);
+
+      // Δημιουργούμε ένα καινούριο καλάθι για την επόμενη παραγγελία
+      this.cart = new ShoppingCart();
+      System.out.println("Η παραγγελία ολοκληρώθηκε και αποθηκεύτηκε στο ιστορικό.");
    }
 
    public ShoppingCart getCart() //επιστρέφει το καλάθι της παραγγελίας
@@ -89,11 +94,10 @@ public class Customer extends User { //Κληρονομει την κλαση Us
       return cart;
    }
 
-   public void viewOrderHistory() //εμφανίζει το ιστορικό των παραγγελιών
-   {
+   public void viewOrderHistory() {
+      // Εμφάνιση του ιστορικού παραγγελιών
       orderHistory.viewOrders();
-   }
-}
+   }}
 
 
 
