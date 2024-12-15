@@ -19,12 +19,12 @@ public class ShoppingCart
 
     public void addProduct(Product product, double quantity) { //Χρειαζεται για καποιες απο τις αλλες κλασεις
         if (quantity <= 0) {
-            System.out.println("Invalid quantity.");
+            System.out.println("Μη δεκτή ποσότητα.");
             return;
 
         }//ενημερωνει την ποσοτητα του προιοντος
         cart.put(product, cart.getOrDefault(product, 0.0) + quantity);
-        System.out.println("Added " + quantity + " units of " + product.getTitle() + " to the cart.");
+        System.out.println("Προστέθηκαν " + quantity + " τεμάχεια - κιλά " + product.getTitle() + " στο καλάθι.");
         calculateTotalCost();
 
     }
@@ -72,7 +72,6 @@ public class ShoppingCart
            double quantity = entry.getValue();
            double cost = product.getPrice() * quantity;
 
-           // Format the information for this product
            String detail = "Προιόν: " + product.getTitle() + ", Ποσότητα: " + quantity + ", Κόστος: " + cost + " €";
            details.add(detail);
        }
@@ -80,7 +79,7 @@ public class ShoppingCart
    }
     public void checkout() { //ολοκληρωνει την παραγγελια
         if (cart.isEmpty()) {
-            System.out.println("The cart is empty, cannot checkout.");
+            System.out.println("Το καλάθι είναι άδειο, δεν μπορεί να γίνει checkout.");
 
         }}
 }

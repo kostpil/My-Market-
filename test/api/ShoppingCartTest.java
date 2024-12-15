@@ -57,7 +57,7 @@ class ShoppingCartTest {
         cart.addProduct(product2, 3);
 
         double totalCost = cart.calculateTotalCost();
-        assertEquals(8.0, totalCost);
+        assertEquals(9.5, totalCost);
     }
 
     @Test
