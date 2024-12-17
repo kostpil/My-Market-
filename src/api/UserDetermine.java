@@ -143,13 +143,20 @@ public class UserDetermine {
     public void saveProductsToFile() {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/products.txt"))) {  // Ανοίγουμε το αρχείο για εγγραφή
             for (Product product : products) {
-                // Αποθηκεύουμε τα προϊόντα με την νέα μορφή
                 writer.write("Τίτλος: " + product.getTitle() + "\n");
                 writer.write("Περιγραφή: " + product.getDescription() + "\n");
                 writer.write("Κατηγορία: " + product.getCategory() + "\n");
                 writer.write("Υποκατηγορία: " + product.getSubcategory() + "\n");
-                writer.write("Τιμή: " + product.getPrice() + "€\n");
-                writer.write("Ποσότητα: " + (int) product.getQuantity() + "kg\n\n");  // Ποσότητα ως int
+                writer.write("Τιμή: " + String.format("%.2f€", product.getPrice()) + "\n");
+
+                // Ελέγχουμε αν είναι σε κιλά ή τεμάχια
+                if (product.isMeasuredInKg()) {
+                    writer.write("Ποσότητα: " + String.format("%.2fkg", product.getQuantity()) + "\n");
+                } else {
+                    writer.write("Ποσότητα: " + String.format("%.0f τεμάχια", product.getQuantity()) + "\n");
+                }
+
+                writer.write("\n");
             }
             System.out.println("Products saved successfully.");
         } catch (IOException e) {
@@ -237,9 +244,11 @@ public class UserDetermine {
         // Επανεγγραφή των προϊόντων στο αρχείο μετά την επεξεργασία
         saveProductsToFile();
     }
+
     public String readOrderHistory(String username) {
-        String fileName = "order_history_" + username + ".txt";
+        String fileName = "order_history_" + username + ".txt"; // Διαδρομή του αρχείου ιστορικού
         StringBuilder history = new StringBuilder();
+
         try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
             String line;
             while ((line = reader.readLine()) != null) {

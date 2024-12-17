@@ -67,6 +67,13 @@ public class Product
     {
         this.quantity -= amount;
     }
+    public boolean isMeasuredInKg() {
+        return String.valueOf(this.quantity).toLowerCase().contains("kg") || category.equalsIgnoreCase("Φρέσκα τρόφιμα");
+    }
+
+    // Επιστρέφει αν η ποσότητα είναι σε τεμάχια
+    public boolean isMeasuredInPieces() {
+        return !isMeasuredInKg();}// Αν δεν είναι σε κιλά, θεωρούμε ότι είναι σε τεμάχια
 
     public String toString() {
         return "Product{" +

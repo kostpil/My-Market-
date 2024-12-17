@@ -179,20 +179,26 @@ public class CustomerGUI extends JFrame {
 
     // Προσθήκη προϊόντος στο καλάθι
     private void addToCart(Product product) {
-        String quantityStr = JOptionPane.showInputDialog("Εισάγετε ποσότητα για το προϊόν: " + product.getTitle());
+        String quantityPrompt = product.isMeasuredInKg()
+                ? "Εισάγετε την ποσότητα σε κιλά για το προϊόν: " + product.getTitle()
+                : "Εισάγετε τον αριθμό τεμαχίων για το προϊόν: " + product.getTitle();
+
+        String quantityStr = JOptionPane.showInputDialog(quantityPrompt);
+
         if (quantityStr != null && !quantityStr.trim().isEmpty()) {
             try {
                 double quantity = Double.parseDouble(quantityStr);
                 if (quantity <= 0) {
                     JOptionPane.showMessageDialog(this, "Η ποσότητα πρέπει να είναι θετική.");
-                } else if (quantity > product.getQuantity()) {
-                    JOptionPane.showMessageDialog(this, "Δεν υπάρχει αρκετό απόθεμα.");
+                } else if (!product.isAvailable(quantity)) {
+                    JOptionPane.showMessageDialog(this, "Δεν υπάρχει αρκετή διαθέσιμη ποσότητα.");
                 } else {
                     shoppingCart.addProduct(product, quantity);
-                JOptionPane.showMessageDialog(this, "Το προϊόν προστέθηκε στο καλάθι.");
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Μη έγκυρη ποσότητα.");
+                    product.reduceQuantity(quantity); // Μείωση διαθέσιμης ποσότητας
+                    JOptionPane.showMessageDialog(this, "Το προϊόν προστέθηκε στο καλάθι.");
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Μη έγκυρη ποσότητα.");
             }
         }
     }
@@ -282,17 +288,15 @@ public class CustomerGUI extends JFrame {
             return;
         }
 
-        // Επιβεβαίωση παραγγελίας
         int confirm = JOptionPane.showConfirmDialog(this, "Θέλετε να ολοκληρώσετε την παραγγελία;", "Ολοκλήρωση Παραγγελίας", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            String username = userDetermine.getCurrentUser().getUserName(); // Παίρνουμε το username
-            double totalCost = shoppingCart.calculateTotalCost();  // Υπολογισμός συνολικού κόστους
+            String username = userDetermine.getCurrentUser().getUserName();
+            double totalCost = shoppingCart.calculateTotalCost();
 
-            // Αποθήκευση παραγγελίας στο ιστορικό
-            saveOrderToFile(username, totalCost);
+            saveOrderToFile(username, totalCost); // Αποθήκευση παραγγελίας
+            userDetermine.saveProductsToFile();  // Αποθήκευση αλλαγών ποσότητας προϊόντων
+            shoppingCart.clear();                // Εκκαθάριση καλαθιού
 
-            // Εκκαθάριση καλαθιού
-            shoppingCart.clear();
             JOptionPane.showMessageDialog(this, "Η παραγγελία ολοκληρώθηκε.");
         }
     }
@@ -301,13 +305,13 @@ public class CustomerGUI extends JFrame {
         // Δημιουργούμε το φάκελο "order_history" αν δεν υπάρχει
         File directory = new File("order_history");
         if (!directory.exists()) {
-            directory.mkdir(); // Δημιουργία φακέλου
+            directory.mkdir(); // Δημιουργία φακέλου αν δεν υπάρχει
         }
 
         // Δημιουργούμε το αρχείο order_history_username.txt στον φάκελο "order_history"
-        String fileName = "order_history/" + username + ".txt";
+        String fileName = "order_history/order_history_" + username + ".txt";  // Ονομασία αρχείου με βάση το username
 
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName, true))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName, true))) {  // Χρησιμοποιούμε "true" για append
             String orderDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
             writer.write("Ημερομηνία Παραγγελίας: " + orderDate + "\n");
 
@@ -326,7 +330,7 @@ public class CustomerGUI extends JFrame {
 
             // Εγγραφή συνολικού κόστους
             writer.write("\n" + "Συνολικό Κόστος: " + totalCost + "€\n");
-            writer.write("----------------------------------------------------\n"); // Διαχωριστική γραμμή για την επόμενη παραγγελία
+            writer.write("----------------------------------------------------\n");  // Διαχωριστική γραμμή για την επόμενη παραγγελία
         } catch (IOException e) {
             e.printStackTrace();
         }
