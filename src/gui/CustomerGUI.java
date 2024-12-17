@@ -130,25 +130,49 @@ public class CustomerGUI extends JFrame {
 
     // Εμφάνιση προϊόντων με επιλογή προσθήκης στο καλάθι
     private void displayProductsWithAddToCartOption(List<Product> products) {
+        // Δημιουργούμε ένα πάνελ με κάθε προϊόν
         JPanel productPanel = new JPanel();
-        productPanel.setLayout(new BoxLayout(productPanel, BoxLayout.Y_AXIS));
+        productPanel.setLayout(new BoxLayout(productPanel, BoxLayout.Y_AXIS));  // Χρησιμοποιούμε BoxLayout για να έχουμε κάθε προϊόν κάτω από το προηγούμενο
 
+        // Περίβλημα κάθε προϊόντος με όμορφη μορφή
         for (Product product : products) {
-            JPanel singleProductPanel = new JPanel(new BorderLayout());
-            JTextArea productInfo = new JTextArea(product.toString());
-            productInfo.setEditable(false);
-            singleProductPanel.add(new JScrollPane(productInfo), BorderLayout.CENTER);
+            // Δημιουργία ενός υποπάνελ για κάθε προϊόν
+            JPanel singleProductPanel = new JPanel();
+            singleProductPanel.setLayout(new GridLayout(0, 1));  // Κάθε προϊόν θα έχει γραμμές (GridLayout για καλύτερη διάταξη)
 
+            // Εμφάνιση του τίτλου του προϊόντος
+            JLabel productTitle = new JLabel("Τίτλος: " + product.getTitle());
+            productTitle.setFont(new Font("Arial", Font.BOLD, 14));
+
+            // Εμφάνιση της κατηγορίας και υποκατηγορίας
+            JLabel productCategory = new JLabel("Κατηγορία: " + product.getCategory());
+            JLabel productSubcategory = new JLabel("Υποκατηγορία: " + product.getSubcategory());
+
+            // Εμφάνιση της τιμής
+            JLabel productPrice = new JLabel("Τιμή: " + product.getPrice() + "€");
+
+            // Προσθήκη ετικετών στο πάνελ του προϊόντος
+            singleProductPanel.add(productTitle);
+            singleProductPanel.add(productCategory);
+            singleProductPanel.add(productSubcategory);
+            singleProductPanel.add(productPrice);
+
+            // Κουμπί προσθήκης στο καλάθι
             JButton addToCartButton = new JButton("Προσθήκη στο Καλάθι");
             addToCartButton.addActionListener(e -> addToCart(product));
-            singleProductPanel.add(addToCartButton, BorderLayout.SOUTH);
+            singleProductPanel.add(addToCartButton);
 
+            // Δίνουμε κενά μεταξύ των προϊόντων
+            singleProductPanel.add(Box.createVerticalStrut(10));  // Προσθήκη κάθετων κενών για να αποφεύγεται η συμφόρηση
+
+            // Προσθέτουμε το προϊόν στο κύριο πάνελ
             productPanel.add(singleProductPanel);
-            productPanel.add(Box.createVerticalStrut(10)); // Κενό μεταξύ προϊόντων
+            productPanel.add(Box.createVerticalStrut(15));  // Κενό μεταξύ των προϊόντων
         }
 
+        // Εισαγωγή πάνελ στο ScrollPane για αναφορά του σε JScrollPane για καλύτερη προβολή
         JScrollPane scrollPane = new JScrollPane(productPanel);
-        scrollPane.setPreferredSize(new Dimension(500, 300));
+        scrollPane.setPreferredSize(new Dimension(500, 300));  // Ρύθμιση μεγέθους του ScrollPane
 
         JOptionPane.showMessageDialog(this, scrollPane, "Αποτελέσματα Αναζήτησης", JOptionPane.INFORMATION_MESSAGE);
     }
