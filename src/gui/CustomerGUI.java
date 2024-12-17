@@ -6,6 +6,9 @@ import api.UserDetermine;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -77,6 +80,7 @@ public class CustomerGUI extends JFrame {
         add(mainPanel);
 
         setVisible(true);
+
     }
 
     // Δημιουργεί ένα πάνελ για να τοποθετεί κάθε κουμπί με κενά γύρω του
@@ -161,10 +165,10 @@ public class CustomerGUI extends JFrame {
                     JOptionPane.showMessageDialog(this, "Δεν υπάρχει αρκετό απόθεμα.");
                 } else {
                     shoppingCart.addProduct(product, quantity);
-                    JOptionPane.showMessageDialog(this, "Το προϊόν προστέθηκε στο καλάθι.");
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Μη έγκυρη ποσότητα.");
+                JOptionPane.showMessageDialog(this, "Το προϊόν προστέθηκε στο καλάθι.");
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Μη έγκυρη ποσότητα.");
             }
         }
     }
@@ -193,6 +197,7 @@ public class CustomerGUI extends JFrame {
                 shoppingCart.deleteProduct(product);
                 JOptionPane.showMessageDialog(this, "Το προϊόν διαγράφηκε από το καλάθι.");
                 viewCart(); // Επαναφόρτωση καλαθιού
+
             });
 
             JButton updateButton = new JButton("Αλλαγή Ποσότητας");
@@ -247,8 +252,6 @@ public class CustomerGUI extends JFrame {
             }
         }
     }
-
-    // Ολοκλήρωση παραγγελίας
     private void checkout() {
         if (shoppingCart.getCart().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Το καλάθι είναι άδειο.");
@@ -256,18 +259,88 @@ public class CustomerGUI extends JFrame {
         }
 
         // Επιβεβαίωση παραγγελίας
-        int confirm = JOptionPane.showConfirmDialog(this, "Θέλετε να ολοκληρώσετε την παραγγελία;",
-                "Ολοκλήρωση Παραγγελίας", JOptionPane.YES_NO_OPTION);
-
+        int confirm = JOptionPane.showConfirmDialog(this, "Θέλετε να ολοκληρώσετε την παραγγελία;", "Ολοκλήρωση Παραγγελίας", JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
-            shoppingCart.checkout();  // Εκκαθάριση καλαθιού και ενημέρωση προϊόντων
+            String username = userDetermine.getCurrentUser().getUserName(); // Παίρνουμε το username
+            double totalCost = shoppingCart.calculateTotalCost();  // Υπολογισμός συνολικού κόστους
+
+            // Αποθήκευση παραγγελίας στο ιστορικό
+            saveOrderToFile(username, totalCost);
+
+            // Εκκαθάριση καλαθιού
+            shoppingCart.clear();
             JOptionPane.showMessageDialog(this, "Η παραγγελία ολοκληρώθηκε.");
         }
     }
 
+    private void saveOrderToFile(String username, double totalCost) {
+        // Δημιουργούμε το φάκελο "order_history" αν δεν υπάρχει
+        File directory = new File("order_history");
+        if (!directory.exists()) {
+            directory.mkdir(); // Δημιουργία φακέλου
+        }
+
+        // Δημιουργούμε το αρχείο order_history_username.txt στον φάκελο "order_history"
+        String fileName = "order_history/" + username + ".txt";
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName, true))) {
+            String orderDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            writer.write("Ημερομηνία Παραγγελίας: " + orderDate + "\n");
+
+            // Εγγραφή προϊόντων και ποσότητας
+            for (Map.Entry<Product, Double> entry : shoppingCart.getCart().entrySet()) {
+                Product product = entry.getKey();
+                double quantity = entry.getValue();
+                double cost = quantity * product.getPrice(); // Κόστος για κάθε προϊόν
+                int quantityInt = (int) quantity;
+
+                // Γράφουμε το προϊόν, την ποσότητα ως ακέραιο και το κόστος στο αρχείο
+                writer.write("\n" + "Προϊόν: " + product.getTitle() + "\n");
+                writer.write("Ποσότητα: " + quantityInt + "\n"); // Εμφανίζουμε την ποσότητα ως ακέραιο
+                writer.write("Κόστος: " + cost + "€\n");
+            }
+
+            // Εγγραφή συνολικού κόστους
+            writer.write("\n" + "Συνολικό Κόστος: " + totalCost + "€\n");
+            writer.write("----------------------------------------------------\n"); // Διαχωριστική γραμμή για την επόμενη παραγγελία
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    // Ολοκλήρωση παραγγελίας
+    private String readOrderHistory(String username) {
+        // Δημιουργούμε τη διαδρομή του αρχείου στον φάκελο "order_history"
+        String fileName = "order_history/" + username + ".txt";
+        StringBuilder history = new StringBuilder();
+
+        // Διαβάζουμε το αρχείο αν υπάρχει
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                history.append(line).append("\n");
+            }
+        } catch (IOException e) {
+            // Εάν το αρχείο δεν υπάρχει ή υπάρχει σφάλμα στην ανάγνωση, επιστρέφουμε μήνυμα
+            history.append("Δεν υπάρχουν παραγγελίες στο ιστορικό.");
+        }
+
+        return history.toString();
+    }
     // Προβολή ιστορικού παραγγελιών
     private void viewOrderHistory() {
-        JOptionPane.showMessageDialog(this, "Λειτουργία προβολής ιστορικού παραγγελιών δεν υλοποιήθηκε ακόμα.");
-        // Εδώ μπορείς να εμφανίσεις παραγγελίες από το ShoppingCart αν κρατάς ιστορικό.
+        String username = userDetermine.getCurrentUser().getUserName();
+        String orderHistory = readOrderHistory(username);
+
+        // Αν το ιστορικό παραγγελιών είναι κενό, εμφανίζουμε μήνυμα
+        if (orderHistory.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Δεν έχετε κάνει παραγγελίες.");
+        } else {
+            // Εμφανίζουμε το ιστορικό παραγγελιών
+            JTextArea textArea = new JTextArea(orderHistory);
+            textArea.setEditable(false);
+            JScrollPane scrollPane = new JScrollPane(textArea);
+            scrollPane.setPreferredSize(new Dimension(500, 300));
+            JOptionPane.showMessageDialog(this, scrollPane, "Ιστορικό Παραγγελιών", JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 }

@@ -1,4 +1,3 @@
-//ΕΤΟΙΜΟ ΑΠΟ ΣΧΟΛΙΑ
 package api;
 
 import java.util.ArrayList;
@@ -7,9 +6,10 @@ import java.util.Map;
 
 public class OrderHistory {
     private static List<ShoppingCart> orders;
+
     public OrderHistory() //Κατασκευστης για ιστορικο παραγγελιων
     {
-        orders=new ArrayList<>();
+        orders = new ArrayList<>();
     }
 
     public void addOrder(ShoppingCart cart) {
@@ -40,17 +40,17 @@ public class OrderHistory {
     public static List<ShoppingCart> getOrders() {
         return orders;
     }
+
     public String toString() {
         if (orders.isEmpty()) {
-            return "No orders in history.";
+            return "Δεν υπάρχουν παραγγελίες στο ιστορικό.";
         }
 
-        StringBuilder sb = new StringBuilder("Order History:\n");
+        StringBuilder sb = new StringBuilder("Ιστορικό Παραγγελιών:\n");
         for (int i = 0; i < orders.size(); i++) {
             ShoppingCart cart = orders.get(i);
-
-            sb.append("Order #").append(i + 1).append(":\n");
-            sb.append("Order Date: ").append(cart.getOrderDate() != null ? cart.getOrderDate() : "Unknown").append("\n");
+            sb.append("Παραγγελία #").append(i + 1).append(":\n");
+            sb.append("Ημερομηνία Παραγγελίας: ").append(cart.getOrderDate() != null ? cart.getOrderDate() : "Άγνωστη").append("\n");
             sb.append(cart).append("\n");
         }
         return sb.toString();

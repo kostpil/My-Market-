@@ -1,21 +1,29 @@
 package gui;
 
 import api.Product;
+import api.ShoppingCart;
 import api.UserDetermine;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.ArrayList;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.*;
 import java.util.List;
 
 public class AdminGUI extends JFrame {
     private UserDetermine userDetermine;
+    private List<Product> products;     // Λίστα προϊόντων
+    private Map<Product, Integer> productFrequency; // Χάρτης για αποθήκευση συχνότητας προϊόντων
 
     public AdminGUI(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;
-
+        this.products = userDetermine.getProducts(); // Λαμβάνουμε τη λίστα προϊόντων
+        this.productFrequency = new HashMap<>(); // Αρχικοποιούμε το χάρτη για τη συχνότητα
         // Ρύθμιση παραθύρου
         setTitle("Admin Panel");
         setSize(600, 400);
@@ -56,30 +64,7 @@ public class AdminGUI extends JFrame {
         viewStatsButton.addActionListener(e -> showStatistics());
         searchProductButton.addActionListener(e -> searchProducts());
 
-        searchProductButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                String[] options = {"Αναζήτηση με Τίτλο", "Αναζήτηση με Κατηγορία", "Αναζήτηση με Υποκατηγορία"};
-                int choice = JOptionPane.showOptionDialog(AdminGUI.this,
-                        "Επιλέξτε τον τύπο αναζήτησης",
-                        "Επιλογή τύπου αναζήτησης",
-                        JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
-                        null, options, options[0]);
 
-                if (choice == 0) { // Αν επέλεξε "Αναζήτηση με τίτλο"
-                    String searchQuery = JOptionPane.showInputDialog("Εισάγετε το όνομα του προϊόντος για αναζήτηση:");
-                    if (searchQuery != null && !searchQuery.trim().isEmpty()) {
-                        displaySearchResults(userDetermine.searchProducts(searchQuery.trim(), "", ""));
-                    } else {
-                        displaySearchResults(userDetermine.searchProducts("", "", "")); // Εμφάνιση όλων των προϊόντων αν δεν υπάρχει τίτλος
-                    }
-                } else if (choice == 1) { // Αν επέλεξε "Αναζήτηση με κατηγορία"
-                    searchByCategory();
-                } else if (choice == 2) { // Αν επέλεξε "Αναζήτηση με υποκατηγορία"
-                    searchBySubcategory();
-                }
-            }
-        });
 
         // Προσθήκη κουμπιού αποσύνδεσης
         JButton logoutButton = new JButton("Αποσύνδεση");
@@ -93,6 +78,65 @@ public class AdminGUI extends JFrame {
         });
 
         setVisible(true);
+    }
+    private void showMostPopularProducts() {
+        Map<String, Set<String>> productOrderFrequency = new HashMap<>();
+
+        // Διαβάζουμε τα αρχεία ιστορικού παραγγελιών για όλους τους χρήστες
+        File dir = new File("order_history");
+        File[] files = dir.listFiles((dir1, filename) -> filename.startsWith("order_history_") && filename.endsWith(".txt"));
+
+        if (files == null || files.length == 0) {
+            JOptionPane.showMessageDialog(this, "Δεν υπάρχουν αρχεία ιστορικού.");
+            return;
+        }
+
+        for (File file : files) {
+            try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+                String line;
+                String productName = "";
+                Set<String> orderIds = new HashSet<>(); // Χρησιμοποιούμε Set για να μην καταχωρήσουμε τις ίδιες παραγγελίες πολλές φορές
+
+                while ((line = reader.readLine()) != null) {
+                    if (line.startsWith("Προϊόν:")) {
+                        productName = line.split(":")[1].trim();
+                    }
+                    if (line.startsWith("Ημερομηνία Παραγγελίας:")) {
+                        String orderId = line.split(":")[1].trim();  // Αποθηκεύουμε την ημερομηνία για να υπολογίσουμε το μοναδικό ID παραγγελίας
+                        orderIds.add(orderId);
+                    }
+
+                    if (!productName.isEmpty() && !orderIds.isEmpty()) {
+                        productOrderFrequency.putIfAbsent(productName, new HashSet<>());
+                        productOrderFrequency.get(productName).addAll(orderIds); // Αντί για την ποσότητα, μετράμε τις παραγγελίες
+                    }
+                }
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, "Σφάλμα κατά το άνοιγμα του αρχείου: " + file.getName());
+            }
+        }
+
+        // Ταξινόμηση των προϊόντων με βάση τον αριθμό διαφορετικών παραγγελιών
+        List<Map.Entry<String, Set<String>>> sortedProducts = new ArrayList<>(productOrderFrequency.entrySet());
+        sortedProducts.sort((entry1, entry2) -> entry2.getValue().size() - entry1.getValue().size()); // Φθίνουσα σειρά
+
+        // Εμφάνιση των πιο γνωστών προϊόντων
+        JPanel productPanel = new JPanel();
+        productPanel.setLayout(new BoxLayout(productPanel, BoxLayout.Y_AXIS));
+
+        for (Map.Entry<String, Set<String>> entry : sortedProducts) {
+            String product = entry.getKey();
+            int frequency = entry.getValue().size();  // Το μέγεθος του set δίνει τον αριθμό των παραγγελιών για το προϊόν
+
+            JTextArea productInfo = new JTextArea("Προϊόν: " + product +
+                    "\nΦορές Προσθήκης: " + frequency + "\n\n");
+            productInfo.setEditable(false);
+            productPanel.add(new JScrollPane(productInfo));
+        }
+
+        JScrollPane scrollPane = new JScrollPane(productPanel);
+        scrollPane.setPreferredSize(new Dimension(400, 300));
+        JOptionPane.showMessageDialog(this, scrollPane, "Πιο Γνωστά Προϊόντα", JOptionPane.INFORMATION_MESSAGE);
     }
 
     // Εμφάνιση αποτελεσμάτων αναζήτησης με scroll bar
@@ -275,13 +319,17 @@ public class AdminGUI extends JFrame {
                 JOptionPane.showMessageDialog(this, "Σφάλμα κατά την επεξεργασία.");
             }
         }
-       }
+    }
     private void showStatistics() {
         JPanel statsPanel = new JPanel(new GridLayout(2, 1));
-        JButton unavailableProductsButton = new JButton("Μη Διαθέσιμα Προϊόντα");
-        JButton helloButton = new JButton("Γεια σου");
 
+        // Κουμπιά για τις στατιστικές λειτουργίες
+        JButton unavailableProductsButton = new JButton("Μη Διαθέσιμα Προϊόντα");
+        JButton popularProductsButton = new JButton("Πιο Γνωστά Προϊόντα");
+
+        // Πατάμε το κουμπί για να δούμε τα μη διαθέσιμα προϊόντα
         unavailableProductsButton.addActionListener(e -> {
+            // Εμφάνιση των μη διαθέσιμων προϊόντων (με ποσότητα 0)
             List<Product> unavailableProducts = new ArrayList<>();
             for (Product product : userDetermine.getProducts()) {
                 if (product.getQuantity() == 0) {
@@ -303,10 +351,13 @@ public class AdminGUI extends JFrame {
             }
         });
 
-        helloButton.addActionListener(e -> JOptionPane.showMessageDialog(this, "Γεια σου!"));
+        // Πατάμε το κουμπί για να δούμε τα πιο γνωστά προϊόντα
+        popularProductsButton.addActionListener(e -> showMostPopularProducts());
 
+        // Προσθήκη κουμπιών στο panel
         statsPanel.add(unavailableProductsButton);
-        statsPanel.add(helloButton);
+        statsPanel.add(popularProductsButton);
 
+        // Εμφάνιση των στατιστικών
         JOptionPane.showMessageDialog(this, statsPanel, "Προβολή Στατιστικών", JOptionPane.INFORMATION_MESSAGE);
     }}

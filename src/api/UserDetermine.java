@@ -12,6 +12,7 @@ public class UserDetermine {
     private List<Product> products;   // Λίστα προϊόντων
     private final List<String> reservedUsernames = List.of("admin1", "admin2", "user1", "user2"); // Προκαθορισμένα usernames
     private Customer customer;  // Αναφορά στον πελάτη
+    private OrderHistory orderHistory;
 
     // Κατασκευαστής
     public UserDetermine() {
@@ -22,6 +23,8 @@ public class UserDetermine {
         // Φόρτωση χρηστών και προϊόντων
         loadUsersFromFile("users.txt");
         loadProductsFromFile();
+        this.orderHistory = new OrderHistory();
+
     }
     public List<Product> searchMatchingProducts(String searchType, String query) {
         List<Product> result = new ArrayList<>();
@@ -220,8 +223,8 @@ public class UserDetermine {
         products.add(product);
         saveProductsToFile();
     }
-    public List<ShoppingCart> getOrderHistory() {
-        return customer.orderHistory.getOrders();  // Επιστροφή των παραγγελιών από το ιστορικό του πελάτη
+    public OrderHistory getOrderHistory() {
+        return orderHistory; // Επιστρέφει το αντικείμενο OrderHistory
     }
     // Ενημέρωση προϊόντος
     public void editProduct(Product product, String title, String description, double price, double quantity) {
@@ -234,12 +237,26 @@ public class UserDetermine {
         // Επανεγγραφή των προϊόντων στο αρχείο μετά την επεξεργασία
         saveProductsToFile();
     }
-
+    public String readOrderHistory(String username) {
+        String fileName = "order_history_" + username + ".txt";
+        StringBuilder history = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                history.append(line).append("\n");
+            }
+        } catch (IOException e) {
+            history.append("Δεν υπάρχουν παραγγελίες στο ιστορικό.");
+        }
+        return history.toString();
+    }
     // Επιστροφή λίστας προϊόντων
     public List<Product> getProducts() {
         return products;
     }
-
+    public void addOrder(ShoppingCart cart) {
+        orderHistory.addOrder(cart); // Προσθήκη της παραγγελίας στο ιστορικό
+    }
     // Βοηθητική μέθοδος για τη μορφοποίηση ενός προϊόντος σε String
     private String formatProduct(Product product) {
         return "Title: " + product.getTitle() +
@@ -248,5 +265,8 @@ public class UserDetermine {
                 "\nPrice: " + product.getPrice() +
                 "€\nQuantity: " + (int) product.getQuantity() +
                 "\n\n";
+    }
+    public User getCurrentUser() {
+        return loggedInUser;
     }
 }
