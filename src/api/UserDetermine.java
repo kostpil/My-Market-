@@ -263,6 +263,25 @@ public class UserDetermine {
     public List<Product> getProducts() {
         return products;
     }
+    public String getAllProducts() {
+        StringBuilder sb = new StringBuilder();
+        try {
+            // Άνοιγμα του αρχείου Products.txt
+            BufferedReader reader = new BufferedReader(new FileReader("Products.txt"));
+            String line;
+
+            // Ανάγνωση του αρχείου γραμμή-γραμμή
+            while ((line = reader.readLine()) != null) {
+                sb.append(line).append("\n");  // Προσθήκη κάθε γραμμής στον StringBuilder με νέο χαρακτήρα γραμμής
+            }
+
+            reader.close();  // Κλείσιμο του BufferedReader
+        } catch (IOException e) {
+            e.printStackTrace();  // Εμφάνιση του σφάλματος σε περίπτωση που υπάρχει πρόβλημα με το αρχείο
+        }
+
+        return sb.toString();  // Επιστροφή του περιεχομένου του αρχείου ως String
+    }
     public void addOrder(ShoppingCart cart) {
         orderHistory.addOrder(cart); // Προσθήκη της παραγγελίας στο ιστορικό
     }

@@ -12,11 +12,11 @@ import java.util.List;
 
 public class AdminGUI extends JFrame {
     private final UserDetermine userDetermine;
-    private final List<Product> products;     // Λίστα προϊόντων
 
     public AdminGUI(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;
-        this.products = userDetermine.getProducts(); // Λαμβάνουμε τη λίστα προϊόντων
+        // Λίστα προϊόντων
+        // Λαμβάνουμε τη λίστα προϊόντων
         // Ρύθμιση παραθύρου
         setTitle("Admin Panel");
         setSize(600, 400);
@@ -135,8 +135,8 @@ public class AdminGUI extends JFrame {
     // Εμφάνιση αποτελεσμάτων αναζήτησης με scroll bar
     private void displaySearchResults(String results) {
         JTextArea textArea = new JTextArea(results);
-        textArea.setEditable(false); // Ο χρήστης να μην μπορεί να επεξεργαστεί το κείμενο
-        textArea.setWrapStyleWord(true);  // Να τυλίγεται το κείμενο όταν φτάσει στο τέλος της γραμμής
+        textArea.setEditable(false);
+        textArea.setWrapStyleWord(true);
 
         // Προσθήκη ScrollPane
         JScrollPane scrollPane = new JScrollPane(textArea);
@@ -256,11 +256,40 @@ public class AdminGUI extends JFrame {
         JOptionPane.showMessageDialog(this, scrollPane, "Επιλέξτε το προϊόν για επεξεργασία", JOptionPane.INFORMATION_MESSAGE);
     }
     private void searchProducts() {
-        String searchQuery = JOptionPane.showInputDialog(this, "Εισάγετε το όνομα του προϊόντος για αναζήτηση:");
-        if (searchQuery != null && !searchQuery.trim().isEmpty()) {
-            displaySearchResults(userDetermine.searchProducts(searchQuery.trim(), "", ""));
-        } else {
-            displaySearchResults(userDetermine.searchProducts("", "", ""));
+        // Δημιουργία του panel για τα κουμπιά αναζήτησης
+        JPanel searchPanel = new JPanel();
+        searchPanel.setLayout(new BoxLayout(searchPanel, BoxLayout.Y_AXIS));
+
+        // Δημιουργία κουμπιών για τις επιλογές αναζήτησης
+        JButton titleSearchButton = new JButton("Αναζήτηση με Τίτλο");
+        JButton categorySearchButton = new JButton("Αναζήτηση με Κατηγορία");
+        JButton subcategorySearchButton = new JButton("Αναζήτηση με Υποκατηγορία");
+
+        // Προσθήκη κουμπιών στο panel
+        searchPanel.add(titleSearchButton);
+        searchPanel.add(categorySearchButton);
+        searchPanel.add(subcategorySearchButton);
+
+        // Ενεργοποίηση της λειτουργίας για κάθε κουμπί
+        titleSearchButton.addActionListener(e -> searchByTitle());
+        categorySearchButton.addActionListener(e -> searchByCategory());
+        subcategorySearchButton.addActionListener(e -> searchBySubcategory());
+
+        // Εμφάνιση του διαλόγου με τα κουμπιά
+        JOptionPane.showMessageDialog(this, searchPanel, "Επιλέξτε Τρόπο Αναζήτησης", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void searchByTitle() {
+        JTextField titleField = new JTextField();
+        JPanel titlePanel = new JPanel(new GridLayout(2, 1));
+        titlePanel.add(new JLabel("Εισάγετε Τίτλο:"));
+        titlePanel.add(titleField);
+
+        int result = JOptionPane.showConfirmDialog(this, titlePanel, "Αναζήτηση με Τίτλο", JOptionPane.OK_CANCEL_OPTION);
+        if (result == JOptionPane.OK_OPTION) {
+            String title = titleField.getText().trim();
+            String searchResults = userDetermine.searchProducts(title, "", "");
+            displaySearchResults(searchResults);
         }
     }
     private void editProductDetails(Product product) {
