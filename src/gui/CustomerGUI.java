@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 public class CustomerGUI extends JFrame {
-    private UserDetermine userDetermine;  // Για αναζήτηση προϊόντων
-    private ShoppingCart shoppingCart;   // Για διαχείριση καλαθιού
+    private final UserDetermine userDetermine;  // Για αναζήτηση προϊόντων
+    private final ShoppingCart shoppingCart;   // Για διαχείριση καλαθιού
 
     public CustomerGUI(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;

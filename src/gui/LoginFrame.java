@@ -6,29 +6,31 @@ import api.User;
 import javax.swing.*;
 import java.awt.*;
 
+// Κλάση για το παράθυρο σύνδεσης χρήστη
 public class LoginFrame extends JFrame {
-    private UserDetermine userDetermine;
+    private final UserDetermine userDetermine; // Αντικείμενο για τη διαχείριση χρηστών
 
+    // Κατασκευαστής της κλάσης
     public LoginFrame(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;
 
-        // Ρύθμιση παραθύρου
-        setTitle("Σύνδεση Χρήστη");
-        setSize(300, 200);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(null);
+        // Ρυθμίσεις παραθύρου
+        setTitle("Σύνδεση Χρήστη"); // Ορισμός τίτλου παραθύρου
+        setSize(300, 200); // Ορισμός μεγέθους παραθύρου
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Ενέργεια κατά το κλείσιμο του παραθύρου
+        setLocationRelativeTo(null); // Τοποθέτηση του παραθύρου στο κέντρο της οθόνης
 
-        // Δημιουργία πάνελ
-        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
-        add(panel, BorderLayout.CENTER);
+        // Δημιουργία πάνελ με GridLayout για στοίχιση στοιχείων
+        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10)); // 3 γραμμές, 2 στήλες, 10px περιθώριο
+        add(panel, BorderLayout.CENTER); // Προσθήκη πάνελ στο κέντρο του παραθύρου
 
-        // Ετικέτες και πεδία εισαγωγής
+        // Δημιουργία ετικετών και πεδίων εισαγωγής
         JLabel usernameLabel = new JLabel("Username:");
         JTextField usernameField = new JTextField();
         JLabel passwordLabel = new JLabel("Password:");
         JPasswordField passwordField = new JPasswordField();
 
-        // Κουμπιά
+        // Δημιουργία κουμπιών σύνδεσης και ακύρωσης
         JButton loginButton = new JButton("Σύνδεση");
         JButton cancelButton = new JButton("Ακύρωση");
 
@@ -40,31 +42,36 @@ public class LoginFrame extends JFrame {
         panel.add(loginButton);
         panel.add(cancelButton);
 
-        // Ενεργοποίηση κουμπιών
+        // Ενέργεια κατά το πάτημα του κουμπιού σύνδεσης
         loginButton.addActionListener(e -> {
+            // Ανάγνωση εισαγωγής από τα πεδία
             String username = usernameField.getText().trim();
             String password = new String(passwordField.getPassword()).trim();
 
+            // Ενέργεια σύνδεσης
             User loggedInUser = userDetermine.login(username, password);
             if (loggedInUser != null) {
                 JOptionPane.showMessageDialog(this, "Επιτυχής σύνδεση!");
-                // Άνοιγμα του κατάλληλου παραθύρου ανάλογα με το ρόλο
+                // Άνοιγμα παραθύρου ανάλογα με το ρόλο του χρήστη
                 if (loggedInUser.getRole().equalsIgnoreCase("Admin")) {
                     new AdminGUI(userDetermine).setVisible(true);
                 } else {
                     new CustomerGUI(userDetermine).setVisible(true);
                 }
-                dispose();  // Κλείσιμο της φόρμας σύνδεσης
+                dispose(); // Κλείσιμο του παραθύρου σύνδεσης
             } else {
+                // Μήνυμα σφάλματος αν τα διαπιστευτήρια είναι λανθασμένα
                 JOptionPane.showMessageDialog(this, "Λανθασμένο username ή password.", "Σφάλμα", JOptionPane.ERROR_MESSAGE);
             }
         });
 
+        // Ενέργεια κατά το πάτημα του κουμπιού ακύρωσης
         cancelButton.addActionListener(e -> {
-            dispose();
-            new MainFrame(userDetermine).setVisible(true);
+            dispose(); // Κλείσιμο παραθύρου σύνδεσης
+            new MainFrame(userDetermine).setVisible(true); // Επιστροφή στο αρχικό παράθυρο
         });
 
+        // Εμφάνιση παραθύρου
         setVisible(true);
     }
 }

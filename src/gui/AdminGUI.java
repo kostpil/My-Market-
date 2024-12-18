@@ -1,13 +1,8 @@
 package gui;
-
 import api.Product;
-import api.ShoppingCart;
 import api.UserDetermine;
-
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -16,14 +11,12 @@ import java.util.*;
 import java.util.List;
 
 public class AdminGUI extends JFrame {
-    private UserDetermine userDetermine;
-    private List<Product> products;     // Λίστα προϊόντων
-    private Map<Product, Integer> productFrequency; // Χάρτης για αποθήκευση συχνότητας προϊόντων
+    private final UserDetermine userDetermine;
+    private final List<Product> products;     // Λίστα προϊόντων
 
     public AdminGUI(UserDetermine userDetermine) {
         this.userDetermine = userDetermine;
         this.products = userDetermine.getProducts(); // Λαμβάνουμε τη λίστα προϊόντων
-        this.productFrequency = new HashMap<>(); // Αρχικοποιούμε το χάρτη για τη συχνότητα
         // Ρύθμιση παραθύρου
         setTitle("Admin Panel");
         setSize(600, 400);
@@ -254,9 +247,7 @@ public class AdminGUI extends JFrame {
 
         for (Product product : matchingProducts) {
             JButton editButton = new JButton("Επεξεργασία: " + product.getTitle());
-            editButton.addActionListener(e -> {
-                editProductDetails(product);
-            });
+            editButton.addActionListener(e -> editProductDetails(product));
             productPanel.add(editButton);
         }
 

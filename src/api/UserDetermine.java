@@ -12,7 +12,7 @@ public class UserDetermine {
     private List<Product> products;   // Λίστα προϊόντων
     private final List<String> reservedUsernames = List.of("admin1", "admin2", "user1", "user2"); // Προκαθορισμένα usernames
     private Customer customer;  // Αναφορά στον πελάτη
-    private OrderHistory orderHistory;
+    private final OrderHistory orderHistory;
 
     // Κατασκευαστής
     public UserDetermine() {
@@ -267,7 +267,7 @@ public class UserDetermine {
         orderHistory.addOrder(cart); // Προσθήκη της παραγγελίας στο ιστορικό
     }
     // Βοηθητική μέθοδος για τη μορφοποίηση ενός προϊόντος σε String
-    private String formatProduct(Product product) {
+    private String toString (Product product) {
         return "Title: " + product.getTitle() +
                 "\nCategory: " + product.getCategory() +
                 "\nSubcategory: " + product.getSubcategory() +
