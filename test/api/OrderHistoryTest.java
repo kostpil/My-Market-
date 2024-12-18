@@ -1,17 +1,18 @@
 package api;
 
-import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public class OrderHistoryTest {
+import static org.junit.jupiter.api.Assertions.*;
 
+public class OrderHistoryTest {
     private OrderHistory orderHistory;
     private ShoppingCart cart1;
     private ShoppingCart cart2;
+    private Product product1;
+    private Product product2;
 
     @BeforeEach
     public void setUp() {
@@ -19,64 +20,73 @@ public class OrderHistoryTest {
         cart1 = new ShoppingCart();
         cart2 = new ShoppingCart();
 
-        // Προσθήκη προϊόντων στα καλάθια
-        Product product1 = new Product("1", "Πορτοκάλια", "Φρέσκα πορτοκάλια", "Φρέσκα τρόφιμα", 1.50 , 10);
-        Product product2 = new Product("2", "Μήλα", "Φρέσκα μήλα", "Φρέσκα τρόφιμα", 2.00, 5);
+        // Δημιουργία προϊόντων
+        product1 = new Product("Μήλα", "Κόκκινα μήλα", "Φρούτα", "Εσπεριδοειδή", 2.0, 100);
+        product2 = new Product("Πορτοκάλια", "Φρέσκα πορτοκάλια", "Φρούτα", "Εσπεριδοειδή", 1.5, 50);
 
-        cart1.addProduct(product1, 2); // 2 Πορτοκάλια
-        cart2.addProduct(product2, 3); // 3 Μήλα
+        // Γεμίζουμε το πρώτο καλάθι
+        cart1.addProduct(product1, 3.0); // 3x2.0 = 6.0
+        cart1.addProduct(product2, 2.0); // 2x1.5 = 3.0
+
+        // Γεμίζουμε το δεύτερο καλάθι
+        cart2.addProduct(product1, 1.0); // 1x2.0 = 2.0
     }
 
     @Test
     public void testAddOrder() {
+        orderHistory.addOrder(cart1); // Προσθήκη παραγγελίας στο ιστορικό
+        List<ShoppingCart> orders = OrderHistory.getOrders();
+        assertEquals(1, orders.size());
+        assertEquals(cart1, orders.get(0));
+    }
+
+    @Test
+    public void testViewOrdersEmpty() {
+        String result = orderHistory.viewOrders(); // Όταν δεν υπάρχουν παραγγελίες
+        assertEquals("Δεν υπάρχουν παραγγελίες.", result);
+    }
+
+    @Test
+    public void testViewOrdersWithOrders() {
         orderHistory.addOrder(cart1);
         orderHistory.addOrder(cart2);
 
-        List<ShoppingCart> orders = orderHistory.getOrders();
-        assertEquals(2, orders.size(), "Το ιστορικό πρέπει να έχει 2 παραγγελίες.");
-        assertEquals(cart1, orders.get(0), "Η πρώτη παραγγελία πρέπει να είναι το cart1.");
-        assertEquals(cart2, orders.get(1), "Η δεύτερη παραγγελία πρέπει να είναι το cart2.");
+        String result = orderHistory.viewOrders();
+
+        // Έλεγχος για τη μορφή της εξόδου
+        assertTrue(result.contains("Παραγγελία #1"));
+        assertTrue(result.contains("Παραγγελία #2"));
+        assertTrue(result.contains("Μήλα - Ποσότητα: 3.0 - Κόστος: 6.0€"));
+        assertTrue(result.contains("Συνολικό Κόστος: 9.0€")); // 6.0 + 3.0 για το πρώτο καλάθι
     }
 
     @Test
-    public void testViewOrdersWithNoOrders() {
-        // Προσπαθούμε να εμφανίσουμε παραγγελίες χωρίς να έχουμε προσθέσει καμία
-        assertDoesNotThrow(() -> orderHistory.viewOrders(), "Η μέθοδος πρέπει να εκτελείται χωρίς να πετάει εξαιρέσεις.");
-    }
-
-    @Test
-    public void testViewOrders() {
-        orderHistory.addOrder(cart1);
-        orderHistory.addOrder(cart2);
-
-        // Καταγράφουμε την έξοδο της μεθόδου
-        orderHistory.viewOrders();
-        // Δεν υπάρχει απευθείας έλεγχος στην console, αλλά μπορείς να δοκιμάσεις την μέθοδο με debug mode.
-    }
-
-    @Test
-    public void testGetOrders() {
-        orderHistory.addOrder(cart1);
-        List<ShoppingCart> orders = orderHistory.getOrders();
-
-        assertEquals(1, orders.size(), "Το ιστορικό πρέπει να έχει 1 παραγγελία.");
-        assertEquals(cart1, orders.get(0), "Η παραγγελία πρέπει να είναι το cart1.");
-    }
-
-    @Test
-    public void testToStringWithNoOrders() {
-        String result = orderHistory.toString();
-        assertEquals("No orders in history.", result, "Το μήνυμα πρέπει να είναι 'No orders in history.' όταν δεν υπάρχουν παραγγελίες.");
+    public void testToStringEmptyHistory() {
+        String result = orderHistory.toString(); // Όταν το ιστορικό είναι άδειο
+        assertEquals("Δεν υπάρχουν παραγγελίες στο ιστορικό.", result);
     }
 
     @Test
     public void testToStringWithOrders() {
         orderHistory.addOrder(cart1);
+        String result = orderHistory.toString();
+
+        // Έλεγχος για τη μορφή της εξόδου
+        assertTrue(result.contains("Ιστορικό Παραγγελιών:"));
+        assertTrue(result.contains("Παραγγελία #1:"));
+        assertTrue(result.contains("Ημερομηνία Παραγγελίας: Άγνωστη")); // Δεδομένου ότι δεν έχει οριστεί ημερομηνία
+        assertTrue(result.contains(cart1.toString()));
+    }
+
+    @Test
+    public void testGetOrders() {
+        orderHistory.addOrder(cart1);
         orderHistory.addOrder(cart2);
 
-        String result = orderHistory.toString();
-        assertTrue(result.contains("Order History:"), "Η έξοδος πρέπει να περιέχει την επικεφαλίδα 'Order History:'.");
-        assertTrue(result.contains("Order #1:"), "Η έξοδος πρέπει να περιέχει την παραγγελία #1.");
-        assertTrue(result.contains("Order #2:"), "Η έξοδος πρέπει να περιέχει την παραγγελία #2.");
+        List<ShoppingCart> orders = OrderHistory.getOrders();
+
+        assertEquals(2, orders.size());
+        assertEquals(cart1, orders.get(0));
+        assertEquals(cart2, orders.get(1));
     }
 }

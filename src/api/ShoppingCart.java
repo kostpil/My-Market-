@@ -26,12 +26,12 @@ public class ShoppingCart
     }
     public void addProduct(Product product, double quantity) { //Χρειαζεται για καποιες απο τις αλλες κλασεις
         if (quantity <= 0) {
-            System.out.println("Invalid quantity.");
+            System.out.println("Μη διαθέσιμη ποσότητα.");
             return;
 
         }//ενημερωνει την ποσοτητα του προιοντος
         cart.put(product, cart.getOrDefault(product, 0.0) + quantity);
-        System.out.println("Added " + quantity + " units of " + product.getTitle() + " to the cart.");
+        System.out.println("Προστέθηκαν " + quantity + " τεμάχια/κιλά " + product.getTitle() + " στο καλάθι.");
         calculateTotalCost();
 
     }

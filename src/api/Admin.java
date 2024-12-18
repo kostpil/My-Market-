@@ -32,12 +32,12 @@ public class Admin extends User {
             for (int i = 0; i < products.size(); i++) {
                 if (products.get(i).getTitle().equalsIgnoreCase(productTitle)) {
                     products.set(i, editedProduct);
-                    System.out.println("Product " + productTitle + " updated successfully.");
+                    System.out.println("Το ποροϊόν " + productTitle + " ενημερώθηκε επιτυχώς.");
                     return;
                 }
             }
         }
-        System.out.println("Product " + productTitle + " not found in category " + category);
+        System.out.println("Το ποροϊόν " + productTitle + " δε βρέθηκε στην κατηγορία " + category);
     }
 
     //αναζητεί προιόν

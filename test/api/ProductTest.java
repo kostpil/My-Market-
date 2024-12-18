@@ -7,7 +7,7 @@ class ProductTest {
 
     @Test
     void testConstructorAndGetters() {
-        Product product = new Product("Γάλα", "Φρέσκο γάλα", "Γαλακτοκομικά", "Προιόντα γάλατος", 1.5, 10.0);
+        Product product = new Product("Γάλα", "Φρέσκο γάλα", "Γαλακτοκομικά", "Προϊόντα γάλατος", 1.5, 10.0);
 
         System.out.println("Τίτλος: " + product.getTitle());
         System.out.println("Περιγραφή: " + product.getDescription());
@@ -19,7 +19,7 @@ class ProductTest {
         assertEquals("Γάλα", product.getTitle());
         assertEquals("Φρέσκο γάλα", product.getDescription());
         assertEquals("Γαλακτοκομικά", product.getCategory());
-        assertEquals("Προιόντα γάλατος", product.getSubcategory());
+        assertEquals("Προϊόντα γάλατος", product.getSubcategory());
         assertEquals(1.5, product.getPrice());
         assertEquals(10.0, product.getQuantity());
     }
@@ -91,13 +91,13 @@ class ProductTest {
 
         System.out.println("Αναπαράσταση προϊόντος: " + product.toString());
 
-        String expected = "Product{" +
-                "title='Γάλα'" +
-                ", description='Φρέσκο γάλα'" +
-                ", category='Γαλακτοκομικά'" +
-                ", subcategory='Προιόντα γάλατος'" +
-                ", price=1.5" +
-                ", quantity=10.0" +
+        String expected = "Προϊόν{" +
+                "τίτλος='Γάλα'" +
+                ", περιγραφή='Φρέσκο γάλα'" +
+                ", κατηγορία='Γαλακτοκομικά'" +
+                ", υποκατηγορία='Προιόντα γάλατος'" +
+                ", τιμή=1.5" +
+                ", ποσότητα=10.0" +
                 '}';
 
         assertEquals(expected, product.toString());

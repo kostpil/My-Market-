@@ -11,6 +11,7 @@ public class ProductLoader {
 
     // Φορτώνει τα προϊόντα από το αρχείο
     public static List<Product> loadProducts(String filePath) throws IOException {
+        System.out.println("Products loaded successfully from users.txt");  // Εκτυπώνει κάθε γραμμή
         List<Product> products = new ArrayList<>();
 
         // Χρήση ClassLoader για εύρεση του αρχείου
@@ -22,7 +23,6 @@ public class ProductLoader {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                System.out.println("Reading line: " + line);  // Εκτυπώνει κάθε γραμμή
                 if (line.startsWith("Τίτλος:")) {
                     String title = line.replace("Τίτλος:", "").trim();
                     String description = reader.readLine().replace("Περιγραφή:", "").trim();

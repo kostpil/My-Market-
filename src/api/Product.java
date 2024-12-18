@@ -76,13 +76,13 @@ public class Product
         return !isMeasuredInKg();}// Αν δεν είναι σε κιλά, θεωρούμε ότι είναι σε τεμάχια
 
     public String toString() {
-        return "Product{" +
-                "title='" + title + '\'' +
-                ", description='" + description + '\'' +
-                ", category='" + category + '\'' +
-                ", subcategory='" + subcategory + '\'' +
-                ", price=" + price +
-                ", quantity=" + quantity +
+        return "Προϊόν{" +
+                "τίτλος='" + title + '\'' +
+                ", περιγραφή='" + description + '\'' +
+                ", κατηγορία='" + category + '\'' +
+                ", υποκατηγορία='" + subcategory + '\'' +
+                ", τιμή=" + price +
+                ", ποσότητα=" + quantity +
                 '}';
     }
 }
