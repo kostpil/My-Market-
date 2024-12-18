@@ -77,7 +77,7 @@ public class CustomerTest {
         // Έλεγχος του ιστορικού παραγγελιών
         OrderHistory orderHistory = new OrderHistory();
         orderHistory.addOrder(cart);
-        assertEquals(1, orderHistory.getOrders().size(), "Το ιστορικό πρέπει να περιέχει μία παραγγελία.");
+        assertEquals(1, OrderHistory.getOrders().size(), "Το ιστορικό πρέπει να περιέχει μία παραγγελία.");
     }
 
     @Test

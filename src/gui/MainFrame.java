@@ -7,11 +7,10 @@ import java.awt.*;
 
 // Κύρια κλάση για το αρχικό παράθυρο που παρέχει επιλογές Σύνδεσης ή Εγγραφής
 public class MainFrame extends JFrame {
-    private final UserDetermine userDetermine; // Αντικείμενο για τη διαχείριση χρηστών
 
     // Κατασκευαστής της κλάσης
     public MainFrame(UserDetermine userDetermine) {
-        this.userDetermine = userDetermine;
+        // Αντικείμενο για τη διαχείριση χρηστών
 
         // Ρυθμίσεις παραθύρου
         setTitle("Login / Register"); // Ορισμός τίτλου παραθύρου

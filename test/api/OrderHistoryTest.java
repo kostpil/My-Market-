@@ -11,8 +11,6 @@ public class OrderHistoryTest {
     private OrderHistory orderHistory;
     private ShoppingCart cart1;
     private ShoppingCart cart2;
-    private Product product1;
-    private Product product2;
 
     @BeforeEach
     public void setUp() {
@@ -21,8 +19,8 @@ public class OrderHistoryTest {
         cart2 = new ShoppingCart();
 
         // Δημιουργία προϊόντων
-        product1 = new Product("Μήλα", "Κόκκινα μήλα", "Φρούτα", "Εσπεριδοειδή", 2.0, 100);
-        product2 = new Product("Πορτοκάλια", "Φρέσκα πορτοκάλια", "Φρούτα", "Εσπεριδοειδή", 1.5, 50);
+        Product product1 = new Product("Μήλα", "Κόκκινα μήλα", "Φρούτα", "Εσπεριδοειδή", 2.0, 100);
+        Product product2 = new Product("Πορτοκάλια", "Φρέσκα πορτοκάλια", "Φρούτα", "Εσπεριδοειδή", 1.5, 50);
 
         // Γεμίζουμε το πρώτο καλάθι
         cart1.addProduct(product1, 3.0); // 3x2.0 = 6.0

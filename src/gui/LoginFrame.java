@@ -8,11 +8,10 @@ import java.awt.*;
 
 // Κλάση για το παράθυρο σύνδεσης χρήστη
 public class LoginFrame extends JFrame {
-    private final UserDetermine userDetermine; // Αντικείμενο για τη διαχείριση χρηστών
 
     // Κατασκευαστής της κλάσης
     public LoginFrame(UserDetermine userDetermine) {
-        this.userDetermine = userDetermine;
+        // Αντικείμενο για τη διαχείριση χρηστών
 
         // Ρυθμίσεις παραθύρου
         setTitle("Σύνδεση Χρήστη"); // Ορισμός τίτλου παραθύρου

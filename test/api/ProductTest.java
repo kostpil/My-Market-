@@ -89,7 +89,7 @@ class ProductTest {
     void testToString() {
         Product product = new Product("Γάλα", "Φρέσκο γάλα", "Γαλακτοκομικά", "Προιόντα γάλατος", 1.5, 10.0);
 
-        System.out.println("Αναπαράσταση προϊόντος: " + product.toString());
+        System.out.println("Αναπαράσταση προϊόντος: " + product);
 
         String expected = "Προϊόν{" +
                 "τίτλος='Γάλα'" +
