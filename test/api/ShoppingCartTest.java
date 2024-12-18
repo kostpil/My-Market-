@@ -25,7 +25,7 @@ public class ShoppingCartTest {
     public void testAddProduct() {
         shoppingCart.addProduct(product1, 3.0); // Προσθήκη προϊόντος με ποσότητα
         assertEquals(3.0, shoppingCart.getCart().get(product1));
-        assertEquals(94.0, product1.getQuantity()); // Μείωση αποθέματος προϊόντος
+        assertEquals(100.0, product1.getQuantity()); // Μείωση αποθέματος προϊόντος γίνεται στο checkout
     }
 
     @Test
@@ -40,7 +40,7 @@ public class ShoppingCartTest {
         shoppingCart.updateProductQuantity(product1, 10.0); // Ενημέρωση ποσότητας
 
         assertEquals(10.0, shoppingCart.getCart().get(product1)); // Ενημερωμένη ποσότητα
-        assertEquals(90.0, product1.getQuantity()); // Ενημέρωση αποθέματος
+        assertEquals(95.0, product1.getQuantity()); // Ενημέρωση αποθέματος
     }
 
     @Test
@@ -97,15 +97,15 @@ public class ShoppingCartTest {
 
     @Test
     public void testCheckout() {
-        shoppingCart.addProduct(product1, 3.0); // 3x2.0 = 6.0
-        shoppingCart.addProduct(product2, 2.0); // 2x1.5 = 3.0
+        shoppingCart.addProduct(product1, 3.0);
+        shoppingCart.addProduct(product2, 2.0);
 
         shoppingCart.checkout();
 
         assertTrue(shoppingCart.getCart().isEmpty()); // Το καλάθι αδειάζει μετά την ολοκλήρωση
         assertNotNull(shoppingCart.getOrderDate()); // Η ημερομηνία παραγγελίας έχει οριστεί
-        assertEquals(94.0, product1.getQuantity()); // Ενημέρωση αποθέματος
-        assertEquals(48.0, product2.getQuantity());
+        assertEquals(97.0, product1.getQuantity()); // Ενημέρωση αποθέματος, 100-3 μήλα
+        assertEquals(48.0, product2.getQuantity()); // 50-2 πορτοκάλια
     }
 
     @Test

@@ -1,7 +1,6 @@
 //ΕΤΟΙΜΑ ΤΑ ΣΧΟΛΙΑ ΓΙΑΖ
 package api;
 
-import api.Product;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -24,7 +23,7 @@ public class ShoppingCart
     public void clear() {
         cart.clear();  // Διαγράφει όλα τα προϊόντα από το καλάθι
     }
-    public void addProduct(Product product, double quantity) { //Χρειαζεται για καποιες απο τις αλλες κλασεις
+    public void addProduct(Product product, double quantity) {
         if (quantity <= 0) {
             System.out.println("Μη διαθέσιμη ποσότητα.");
             return;
