@@ -6,13 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="4962100c-d0a3-448f-8930-2e998309a824" name="Changes" comment="etoimo aggele">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/out/production/MyMarket/gui/LoginFrame.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/gui/LoginFrame.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/out/production/MyMarket/gui/MainFrame.class" beforeDir="false" afterPath="$PROJECT_DIR$/out/production/MyMarket/gui/MainFrame.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gui/LoginFrame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/LoginFrame.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/gui/MainFrame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/gui/MainFrame.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/api/CustomerTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/test/api/CustomerTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/api/OrderHistoryTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/test/api/OrderHistoryTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/api/ProductTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/test/api/ProductTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/Admin.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/Admin.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -114,7 +108,7 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="ShoppingCartTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="ProductTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="MyMarket" />
       <extension name="coverage">
         <pattern>
@@ -123,7 +117,7 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="api" />
-      <option name="MAIN_CLASS_NAME" value="api.ShoppingCartTest" />
+      <option name="MAIN_CLASS_NAME" value="api.ProductTest" />
       <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -132,10 +126,10 @@
     <recent_temporary>
       <list>
         <item itemvalue="JUnit.All in MyMarket" />
-        <item itemvalue="JUnit.ShoppingCartTest" />
         <item itemvalue="JUnit.OrderHistoryTest" />
         <item itemvalue="Application.Main" />
         <item itemvalue="Application.MainFrame" />
+        <item itemvalue="JUnit.ProductTest" />
       </list>
     </recent_temporary>
   </component>
@@ -281,14 +275,7 @@
       <option name="project" value="LOCAL" />
       <updated>1734289981590</updated>
     </task>
-    <task id="LOCAL-00020" summary="etoimo aggele">
-      <created>1734526936438</created>
-      <option name="number" value="00020" />
-      <option name="presentableId" value="LOCAL-00020" />
-      <option name="project" value="LOCAL" />
-      <updated>1734526936438</updated>
-    </task>
-    <option name="localTasksCounter" value="21" />
+    <option name="localTasksCounter" value="20" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">

@@ -22,7 +22,7 @@ public class Admin extends User {
     public void EnterProduct(Product newProduct){
         productMap.putIfAbsent(newProduct.getCategory(), new ArrayList<>());
         productMap.get(newProduct.getCategory()).add(newProduct);
-        System.out.println("Product " + newProduct.getTitle() + " added successfully to category " + newProduct.getCategory());
+        System.out.println("Το προϊόν " + newProduct.getTitle() + " προστέθηκε στην κατηγορία: " + newProduct.getCategory());
     }
 
     //επεξεργάζεται προιόν
