@@ -1,8 +1,5 @@
 //ΦΟΡΤΩΝΕΙ ΤΑ ΠΡΟΙΟΝΤΑ ΑΠΟ ΤΟ ΑΡΧΕΙΟ
 package api;
-
-import api.Product;
-
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;

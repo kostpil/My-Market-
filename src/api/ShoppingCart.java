@@ -1,7 +1,6 @@
 //ΕΤΟΙΜΑ ΤΑ ΣΧΟΛΙΑ ΓΙΑΖ
 package api;
 
-import api.Product;
 
 import java.io.BufferedWriter;
 import java.io.FileWriter;
@@ -86,20 +85,7 @@ public class ShoppingCart
         return totalCost;
     }
 
-    public List<String> Information() //μας δινει πληροφοριες για το προιον(ονομα,ποσοτητα,κοστος)
-    {
-        List<String> details = new ArrayList<>();
-        for (Map.Entry<Product, Double> entry : cart.entrySet()) {
-            Product product = entry.getKey();
-            double quantity = entry.getValue();
-            double cost = product.getPrice() * quantity;
 
-            // Format the information for this product
-            String detail = "Προιόν: " + product.getTitle() + ", Ποσότητα: " + quantity + ", Κόστος: " + cost + " €";
-            details.add(detail);
-        }
-        return details;
-    }
     public void checkout() {
         if (cart.isEmpty()) {
             System.out.println("Το καλάθι είναι άδειο.");

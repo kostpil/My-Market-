@@ -8,9 +8,7 @@ import java.util.Map;
 
 public class Admin extends User {
 
-    private Product product;
-    private String username, password, role;
-    private Map<String, List<Product>> productMap;
+    private final Map<String, List<Product>> productMap;
 
     //κατασκευαστής διαχειριστή που καλεί την υπερκλάση του και δημιουργεί ενα map-κατάλογο για προιόντα
     public Admin(String username,String password,String role, Map<String, List<Product>> productMap) {
@@ -78,9 +76,6 @@ public class Admin extends User {
         return result;
     }
 
-    public Map<String, List<Product>> getProductCatalog() {
-        return productMap;
-    }
 
 
     //επιστρέφει προιόντα που έχουν τελειώσει
@@ -88,7 +83,6 @@ public class Admin extends User {
         List<Product> outOfStock = new ArrayList<>();
 
         // Διασχίζουμε όλες τις κατηγορίες και τα προϊόντα
-        HashMap<Object, Object> productCatalog;
         for (List<Product> products : productMap.values()) {
             for (Product product : products) {
                 if (product.getQuantity() <= 0) {

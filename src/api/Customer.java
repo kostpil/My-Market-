@@ -10,7 +10,6 @@ public class Customer extends User { //Κληρονομει την κλαση Us
    private ShoppingCart cart;
    public OrderHistory orderHistory;  // ξαναδες για το public
    public Map<String, List<Product>> productCatalog; // ξαναδες για το public
-   private UserDetermine userDetermine;  // Για να έχουμε πρόσβαση στο UserDetermine
 
 
 
@@ -19,7 +18,6 @@ public class Customer extends User { //Κληρονομει την κλαση Us
       super(username,password,role);
       this.cart=new ShoppingCart();
       this.orderHistory = new OrderHistory();
-      this.userDetermine = userDetermine; // Αρχικοποίηση του userDetermine
 
    }
 
@@ -61,9 +59,7 @@ public class Customer extends User { //Κληρονομει την κλαση Us
       return result;
    }
 
-   public Map<String, List<Product>> getProductCatalog() {
-      return productCatalog;
-   }
+
 
 
    public void addToCart(Product product, double quantity) { //προσθέτει το προιον και την ποσοτητα που δινεται στο καλάθι
