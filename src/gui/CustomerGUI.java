@@ -337,8 +337,8 @@ public class CustomerGUI extends JFrame {
     }
     // Ολοκλήρωση παραγγελίας
     private String readOrderHistory(String username) {
-        // Δημιουργούμε τη διαδρομή του αρχείου στον φάκελο "order_history"
-        String fileName = "order_history/" + username + ".txt";
+        // Σωστή διαδρομή του αρχείου στον φάκελο "order_history"
+        String fileName = "order_history/order_history_" + username + ".txt"; // Διορθωμένη διαδρομή
         StringBuilder history = new StringBuilder();
 
         // Διαβάζουμε το αρχείο αν υπάρχει
