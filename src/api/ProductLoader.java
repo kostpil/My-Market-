@@ -1,17 +1,26 @@
-//ΦΟΡΤΩΝΕΙ ΤΑ ΠΡΟΙΟΝΤΑ ΑΠΟ ΤΟ ΑΡΧΕΙΟ
 package api;
+
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Η κλάση ProductLoader είναι υπεύθυνη για τη φόρτωση των προϊόντων από ένα αρχείο.
+ */
 public class ProductLoader {
 
-    // Φορτώνει τα προϊόντα από το αρχείο
+    /**
+     * Φορτώνει τα προϊόντα από το αρχείο που καθορίζεται από τη διαδρομή.
+     *
+     * @param filePath η διαδρομή του αρχείου που περιέχει τα δεδομένα των προϊόντων
+     * @return μια λίστα με τα προϊόντα που φορτώθηκαν
+     * @throws IOException αν το αρχείο δε βρεθεί ή προκύψει σφάλμα κατά την ανάγνωση
+     */
     public static List<Product> loadProducts(String filePath) throws IOException {
-        System.out.println("Products loaded successfully from users.txt");  // Εκτυπώνει κάθε γραμμή
+        System.out.println("Products loaded successfully from users.txt"); // Ενημερωτικό μήνυμα για επιτυχή φόρτωση
         List<Product> products = new ArrayList<>();
 
-        // Χρήση ClassLoader για εύρεση του αρχείου
+        // Χρήση ClassLoader για την εύρεση του αρχείου
         InputStream inputStream = ProductLoader.class.getClassLoader().getResourceAsStream(filePath);
         if (inputStream == null) {
             throw new FileNotFoundException("File not found: " + filePath);
@@ -20,6 +29,7 @@ public class ProductLoader {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
             String line;
             while ((line = reader.readLine()) != null) {
+                // Αν η γραμμή ξεκινάει με "Τίτλος:", ξεκινάει η ανάγνωση προϊόντος
                 if (line.startsWith("Τίτλος:")) {
                     String title = line.replace("Τίτλος:", "").trim();
                     String description = reader.readLine().replace("Περιγραφή:", "").trim();
@@ -28,6 +38,7 @@ public class ProductLoader {
                     double price = Double.parseDouble(reader.readLine().replace("Τιμή:", "").replace("€", "").trim().replace(",", "."));
                     String quantityLine = reader.readLine().replace("Ποσότητα:", "").trim();
 
+                    // Επεξεργασία ποσότητας (κιλά ή τεμάχια)
                     double quantity;
                     if (quantityLine.contains("kg")) {
                         quantity = Double.parseDouble(quantityLine.replace("kg", "").trim().replace(",", "."));
@@ -35,31 +46,13 @@ public class ProductLoader {
                         quantity = Double.parseDouble(quantityLine.replace("τεμάχια", "").trim().replace(",", "."));
                     }
 
+                    // Δημιουργία και προσθήκη του προϊόντος στη λίστα
                     Product product = new Product(title, description, category, subcategory, price, quantity);
                     products.add(product);
                 }
             }
         }
+
         return products;
-    }
-    // Αποθηκεύει τα προϊόντα στο αρχείο
-    public static void saveProducts(List<Product> products, String filePath) throws IOException {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
-            for (Product product : products) {
-                writer.write("Τίτλος: " + product.getTitle() + "\n");
-                writer.write("Περιγραφή: " + product.getDescription() + "\n");
-                writer.write("Κατηγορία: " + product.getCategory() + "\n");
-                writer.write("Υποκατηγορία: " + product.getSubcategory() + "\n");
-                writer.write("Τιμή: " + String.format("%.2f€", product.getPrice()) + "\n");
-
-                if (product.getCategory().equalsIgnoreCase("Φρέσκα τρόφιμα")) {
-                    writer.write("Ποσότητα: " + String.format("%.2fkg", product.getQuantity()) + "\n");
-                } else {
-                    writer.write("Ποσότητα: " + String.format("%.0f τεμάχια", product.getQuantity()) + "\n");
-                }
-
-                writer.write("\n");
-            }
-        }
     }
 }

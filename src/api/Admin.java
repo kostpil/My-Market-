@@ -1,44 +1,71 @@
-//ΕΤΟΙΜΟ ΑΠΟ ΣΧΟΛΙΑ
-package api;//Κλάση διαχειριστή, υποκλάση του user
+package api;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Η κλάση Admin είναι υπο κλάση της User και παρέχει λειτουργικότητες για τη διαχείριση προϊόντων
+ * και των σχετικών λειτουργιών τους. Επιτρέπει την εισαγωγή, επεξεργασία, αναζήτηση και ανάλυση δεδομένων προϊόντων.
+ */
 public class Admin extends User {
 
     private final Map<String, List<Product>> productMap;
 
-    //κατασκευαστής διαχειριστή που καλεί την υπερκλάση του και δημιουργεί ενα map-κατάλογο για προιόντα
-    public Admin(String username,String password,String role, Map<String, List<Product>> productMap) {
-        super(username,password,role);
+    /**
+     * Κατασκευαστής της κλάσης Admin. Αρχικοποιεί τον Admin με τα καθορισμένα διαπιστευτήρια
+     * και δημιουργεί έναν χάρτη για την ταξινόμηση προϊόντων ανά κατηγορία.
+     *
+     * @param username    το όνομα χρήστη του διαχειριστή
+     * @param password    ο κωδικός πρόσβασης του διαχειριστή
+     * @param role        ο ρόλος του χρήστη (διαχειριστής)
+     * @param productMap  ο αρχικός κατάλογος προϊόντων ταξινομημένος ανά κατηγορία
+     */
+    public Admin(String username, String password, String role, Map<String, List<Product>> productMap) {
+        super(username, password, role);
         this.productMap = productMap;
     }
 
-    //μέθοδος που εισάγει προιόν
-    public void EnterProduct(Product newProduct){
+    /**
+     * Προσθέτει ένα νέο προϊόν στον κατάλογο. Εάν η κατηγορία δεν υπάρχει, δημιουργείται.
+     *
+     * @param newProduct το προϊόν που θα προστεθεί
+     */
+    public void EnterProduct(Product newProduct) {
         productMap.putIfAbsent(newProduct.getCategory(), new ArrayList<>());
         productMap.get(newProduct.getCategory()).add(newProduct);
         System.out.println("Το προϊόν " + newProduct.getTitle() + " προστέθηκε στην κατηγορία: " + newProduct.getCategory());
     }
 
-    //επεξεργάζεται προιόν
-    public void EditProduct(String category, String productTitle, Product editedProduct){
+    /**
+     * Επεξεργάζεται ένα υπάρχον προϊόν στον κατάλογο με βάση την κατηγορία και τον τίτλο του προϊόντος.
+     *
+     * @param category       η κατηγορία του προϊόντος που θα επεξεργαστεί
+     * @param productTitle   ο τίτλος του προϊόντος που θα επεξεργαστεί
+     * @param editedProduct  τα ενημερωμένα στοιχεία του προϊόντος
+     */
+    public void EditProduct(String category, String productTitle, Product editedProduct) {
         List<Product> products = productMap.get(category);
         if (products != null) {
             for (int i = 0; i < products.size(); i++) {
                 if (products.get(i).getTitle().equalsIgnoreCase(productTitle)) {
                     products.set(i, editedProduct);
-                    System.out.println("Το ποροϊόν " + productTitle + " ενημερώθηκε επιτυχώς.");
+                    System.out.println("Το προϊόν " + productTitle + " ενημερώθηκε επιτυχώς.");
                     return;
                 }
             }
         }
-        System.out.println("Το ποροϊόν " + productTitle + " δε βρέθηκε στην κατηγορία " + category);
+        System.out.println("Το προϊόν " + productTitle + " δε βρέθηκε στην κατηγορία " + category);
     }
 
-    //αναζητεί προιόν
+    /**
+     * Αναζητεί προϊόντα με βάση τον τίτλο και/ή την κατηγορία.
+     *
+     * @param title    ο τίτλος του προϊόντος για αναζήτηση (προαιρετικό)
+     * @param category η κατηγορία του προϊόντος για αναζήτηση (προαιρετικό)
+     * @return μια λίστα προϊόντων που ταιριάζουν στα κριτήρια αναζήτησης
+     */
     public List<Product> searchProducts(String title, String category) {
         List<Product> result = new ArrayList<>();
 
@@ -76,9 +103,11 @@ public class Admin extends User {
         return result;
     }
 
-
-
-    //επιστρέφει προιόντα που έχουν τελειώσει
+    /**
+     * Επιστρέφει προϊόντα που έχουν εξαντληθεί (ποσότητα μικρότερη ή ίση με 0).
+     *
+     * @return μια λίστα προϊόντων που έχουν εξαντληθεί
+     */
     public List<Product> OutOfStockProducts() {
         List<Product> outOfStock = new ArrayList<>();
 
@@ -94,7 +123,12 @@ public class Admin extends User {
         return outOfStock;
     }
 
-    //επιστρέφει τα πιο επιθημητά προιόντα
+    /**
+     * Επιστρέφει τα πιο επιθυμητά προϊόντα με βάση τις παραγγελίες.
+     *
+     * @param orderHistories λίστα από καλάθια αγορών που περιλαμβάνουν ιστορικό παραγγελιών
+     * @return ένας χάρτης που αντιστοιχεί προϊόντα με τη συνολική ποσότητα που παραγγέλθηκαν
+     */
     public Map<Product, Integer> MostOrderedProducts(List<ShoppingCart> orderHistories) {
         Map<Product, Integer> productOrderCount = new HashMap<>();
 
@@ -109,7 +143,6 @@ public class Admin extends User {
             }
         }
 
-         return productOrderCount;
+        return productOrderCount;
     }
-
 }

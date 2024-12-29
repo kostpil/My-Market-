@@ -6,22 +6,36 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Η κλάση UserDetermine διαχειρίζεται χρήστες και προϊόντα.
+ * Παρέχει μεθόδους για εγγραφή, σύνδεση, αποσύνδεση, και αναζήτηση προϊόντων,
+ * καθώς και φόρτωση και αποθήκευση χρηστών και προϊόντων σε αρχεία.
+ */
 public class UserDetermine {
     private static Map<String, User> users; // Χάρτης για αποθήκευση χρηστών
     private User loggedInUser;        // Ο χρήστης που είναι συνδεδεμένος
     private List<Product> products;   // Λίστα προϊόντων
 
-    // Κατασκευαστής
+    /**
+     * Κατασκευαστής που αρχικοποιεί την κλάση και φορτώνει χρήστες και προϊόντα από τα αρχεία.
+     */
     public UserDetermine() {
-        users = new HashMap<>();  // Δημιουργία νέου HashMap
+        users = new HashMap<>();  // Δημιουργία νέου HashMap για τους χρήστες
         loggedInUser = null;
         products = new ArrayList<>();  // Αρχικοποίηση της λίστας προϊόντων
 
         // Φόρτωση χρηστών και προϊόντων
         loadUsersFromFile("users.txt");
         loadProductsFromFile();
-
     }
+
+    /**
+     * Αναζητά προϊόντα που ταιριάζουν με τα δεδομένα κριτήρια (τίτλος, κατηγορία, υποκατηγορία).
+     *
+     * @param searchType Ο τύπος αναζήτησης (π.χ. "title", "category", "subcategory").
+     * @param query      Το κείμενο αναζήτησης.
+     * @return Λίστα προϊόντων που πληρούν τα κριτήρια.
+     */
     public List<Product> searchMatchingProducts(String searchType, String query) {
         List<Product> result = new ArrayList<>();
 
@@ -49,7 +63,11 @@ public class UserDetermine {
         return result;
     }
 
-    // Μέθοδος για την αποθήκευση χρηστών στο αρχείο
+    /**
+     * Αποθηκεύει τους χρήστες σε αρχείο.
+     *
+     * @param filePath Η διαδρομή του αρχείου στο οποίο θα αποθηκευτούν οι χρήστες.
+     */
     public void saveUsersToFile(String filePath) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             for (User user : users.values()) {
@@ -61,7 +79,11 @@ public class UserDetermine {
         }
     }
 
-    // Μέθοδος για τη φόρτωση χρηστών από το αρχείο
+    /**
+     * Φορτώνει τους χρήστες από αρχείο.
+     *
+     * @param filePath Η διαδρομή του αρχείου από το οποίο θα φορτωθούν οι χρήστες.
+     */
     public void loadUsersFromFile(String filePath) {
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             String line;
@@ -86,7 +108,13 @@ public class UserDetermine {
         }
     }
 
-    // Μέθοδος Login
+    /**
+     * Συνδέει έναν χρήστη με βάση το username και τον κωδικό πρόσβασης.
+     *
+     * @param username Το όνομα χρήστη.
+     * @param password Ο κωδικός πρόσβασης.
+     * @return Ο χρήστης αν τα στοιχεία είναι σωστά, αλλιώς επιστρέφει null.
+     */
     public User login(String username, String password) {
         User user = users.get(username);
         if (user != null && user.validateCredentials(password)) {
@@ -96,7 +124,9 @@ public class UserDetermine {
         return null;  // Επιστρέφει null αν ο χρήστης ή ο κωδικός είναι λάθος
     }
 
-    // Μέθοδος Logout
+    /**
+     * Αποσυνδέει τον χρήστη που είναι συνδεδεμένος.
+     */
     public void logout() {
         if (loggedInUser != null) {
             loggedInUser = null;
@@ -104,7 +134,15 @@ public class UserDetermine {
         }
     }
 
-    // Μέθοδος Εγγραφής Πελάτη
+    /**
+     * Εγγράφει έναν νέο πελάτη στο σύστημα.
+     *
+     * @param firstName Το πρώτο όνομα του πελάτη.
+     * @param lastName  Το επώνυμο του πελάτη.
+     * @param username  Το όνομα χρήστη του πελάτη.
+     * @param password  Ο κωδικός πρόσβασης του πελάτη.
+     * @return true αν η εγγραφή ήταν επιτυχής, αλλιώς false.
+     */
     public boolean registerCustomer(String firstName, String lastName, String username, String password) {
         if (users.containsKey(username)) {
             return false;  // Αν το username υπάρχει ήδη, επιστρέφει false
@@ -121,8 +159,9 @@ public class UserDetermine {
         return true;  // Επιστρέφει true αν η εγγραφή ήταν επιτυχής
     }
 
-
-    // Φόρτωση προϊόντων
+    /**
+     * Φορτώνει τα προϊόντα από το αρχείο.
+     */
     private void loadProductsFromFile() {
         try {
             this.products = ProductLoader.loadProducts("products.txt");
@@ -131,7 +170,9 @@ public class UserDetermine {
         }
     }
 
-    // Αποθήκευση προϊόντων
+    /**
+     * Αποθηκεύει τα προϊόντα σε αρχείο.
+     */
     public void saveProductsToFile() {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/products.txt"))) {  // Ανοίγουμε το αρχείο για εγγραφή
             for (Product product : products) {
@@ -156,8 +197,14 @@ public class UserDetermine {
         }
     }
 
-    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία
-    // Αναζήτηση προϊόντων με τίτλο, κατηγορία, υποκατηγορία
+    /**
+     * Αναζητά προϊόντα με τίτλο, κατηγορία ή υποκατηγορία.
+     *
+     * @param title       Ο τίτλος του προϊόντος.
+     * @param category    Η κατηγορία του προϊόντος.
+     * @param subcategory Η υποκατηγορία του προϊόντος.
+     * @return Μια συμβολοσειρά με τα προϊόντα που ταιριάζουν με τα κριτήρια.
+     */
     public String searchProducts(String title, String category, String subcategory) {
         StringBuilder result = new StringBuilder();
 
@@ -203,23 +250,30 @@ public class UserDetermine {
         return result.toString();
     }
 
-
-    // Προσθήκη προϊόντος
+    /**
+     * Προσθέτει ένα νέο προϊόν στη λίστα προϊόντων και το αποθηκεύει.
+     *
+     * @param product Το προϊόν προς προσθήκη.
+     */
     public void addProduct(Product product) {
         products.add(product);
         saveProductsToFile();
     }
 
-    // Ενημέρωση προϊόντος
-
-
-
-    // Επιστροφή λίστας προϊόντων
+    /**
+     * Επιστρέφει τη λίστα με τα προϊόντα.
+     *
+     * @return Η λίστα προϊόντων.
+     */
     public List<Product> getProducts() {
         return products;
     }
 
-
+    /**
+     * Επιστρέφει τον χρήστη που είναι αυτή τη στιγμή συνδεδεμένος.
+     *
+     * @return Ο χρήστης που είναι συνδεδεμένος.
+     */
     public User getCurrentUser() {
         return loggedInUser;
     }
