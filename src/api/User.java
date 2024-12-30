@@ -28,7 +28,7 @@ public class User {
      * Επιστρέφει το όνομα χρήστη.
      * @return Το όνομα χρήστη.
      */
-    public String getUserName() {
+    public String getUserName () {
         return username;
     }
 
@@ -36,7 +36,7 @@ public class User {
      * Ορίζει το όνομα χρήστη.
      * @param username Το νέο όνομα χρήστη.
      */
-    public void setUserName(String username) {
+    public void setUserName (String username) {
         this.username = username;
     }
 
@@ -44,7 +44,7 @@ public class User {
      * Επιστρέφει τον κωδικό πρόσβασης.
      * @return Ο κωδικός πρόσβασης.
      */
-    public String getPassword() {
+    public String getPassword () {
         return password;
     }
 
@@ -52,7 +52,7 @@ public class User {
      * Ορίζει τον κωδικό πρόσβασης.
      * @param password Ο νέος κωδικός πρόσβασης.
      */
-    public void setPassword(String password) {
+    public void setPassword (String password) {
         this.password = password;
     }
 
@@ -60,7 +60,7 @@ public class User {
      * Επιστρέφει τον ρόλο του χρήστη.
      * @return Ο ρόλος του χρήστη.
      */
-    public String getRole() {
+    public String getRole () {
         return role;
     }
 
@@ -68,7 +68,7 @@ public class User {
      * Ορίζει τον ρόλο του χρήστη.
      * @param role Ο νέος ρόλος του χρήστη.
      */
-    public void setRole(String role) {
+    public void setRole (String role) {
         this.role = role;
     }
 
@@ -76,7 +76,7 @@ public class User {
      * Επιστρέφει το πρώτο όνομα του χρήστη.
      * @return Το πρώτο όνομα.
      */
-    public String getFirstName() {
+    public String getFirstName () {
         return firstName;
     }
 
@@ -84,7 +84,7 @@ public class User {
      * Ορίζει το πρώτο όνομα του χρήστη.
      * @param firstName Το νέο πρώτο όνομα.
      */
-    public void setFirstName(String firstName) {
+    public void setFirstName (String firstName) {
         this.firstName = firstName;
     }
 
@@ -92,7 +92,7 @@ public class User {
      * Επιστρέφει το επώνυμο του χρήστη.
      * @return Το επώνυμο.
      */
-    public String getLastName() {
+    public String getLastName () {
         return lastName;
     }
 
@@ -100,7 +100,7 @@ public class User {
      * Ορίζει το επώνυμο του χρήστη.
      * @param lastName Το νέο επώνυμο.
      */
-    public void setLastName(String lastName) {
+    public void setLastName (String lastName) {
         this.lastName = lastName;
     }
 
@@ -109,7 +109,7 @@ public class User {
      * @param password Ο κωδικός πρόσβασης προς επαλήθευση.
      * @return true αν ο κωδικός είναι σωστός, αλλιώς false.
      */
-    public boolean validateCredentials(String password) {
+    public boolean validateCredentials (String password) {
         return this.password.equals(password);
     }
 }
