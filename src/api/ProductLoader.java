@@ -17,7 +17,7 @@ public class ProductLoader {
      * @throws IOException αν το αρχείο δε βρεθεί ή προκύψει σφάλμα κατά την ανάγνωση
      */
     public static List<Product> loadProducts(String filePath) throws IOException {
-        System.out.println("Products loaded successfully from users.txt"); // Ενημερωτικό μήνυμα για επιτυχή φόρτωση
+        System.out.println("Products loaded successfully from products.txt"); // Ενημερωτικό μήνυμα για επιτυχή φόρτωση
         List<Product> products = new ArrayList<>();
 
         // Χρήση ClassLoader για την εύρεση του αρχείου
